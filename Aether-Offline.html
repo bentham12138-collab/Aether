@@ -1,0 +1,3572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Aether" />
+  <title>Aether — AI-Native 2D Design Interface (White Theme + MCP)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='400' cy='512' r='256'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='1024' height='1024' rx='220' fill='%23FFFFFF'/%3E%3Ccircle cx='400' cy='512' r='256' fill='%230047FF'/%3E%3Ccircle cx='624' cy='512' r='256' fill='%23FF3B00'/%3E%3Ccircle cx='624' cy='512' r='256' fill='%230A0A0D' clip-path='url(%23c)'/%3E%3C/svg%3E" />
+  <style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-white: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --grid-line: #e8edf3;
+  --border-strong: #0a0a0d;
+  --border-mid: #cbd5e1;
+  --text-main: #0a0a0d;
+  --text-muted: #475569;
+  --text-light: #64748b;
+  --blue: #0047ff;
+  --red: #ff3b00;
+  --green: #059669;
+  --violet: #7c3aed;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-white);
+  color: var(--text-main);
+  font-family: "SF Mono", Menlo, Monaco, "Cascadia Mono", Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.hidden { display: none !important; }
+
+.app-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-white);
+}
+
+/* =========================================================
+   PURE AI-NATIVE 2D ENGINEERING VIEWPORT (SWISS WHITE THEME)
+   ========================================================= */
+.ai-viewport {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-white);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* 4-Corner AprilTags */
+.apriltag {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-strong);
+  padding: 5px;
+  z-index: 5;
+}
+.apriltag svg { width: 100%; height: 100%; display: block; }
+.at-tl { top: 10px; left: 10px; }
+.at-tr { top: 10px; right: 10px; }
+.at-bl { bottom: 10px; left: 10px; }
+.at-br { bottom: 10px; right: 10px; }
+
+/* Top Bus */
+.top-bus {
+  position: absolute;
+  top: 10px;
+  left: 84px;
+  right: 84px;
+  height: 62px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 12px;
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sub-row {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 4px;
+}
+
+.mode-pills,
+.top-right-group,
+.prj-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.pill {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+.pill.solid-blue {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.pill.solid-red {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+.pill.solid-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.prj-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.btn-pill {
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.btn-pill:hover {
+  background: var(--text-main);
+  color: #ffffff;
+}
+
+.barcode {
+  display: flex;
+  align-items: stretch;
+  height: 20px;
+  width: 118px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.barcode span { flex: 1; }
+
+.telemetry-text {
+  font-size: 11px;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.telemetry-text.muted { color: var(--text-muted); }
+.telemetry-text .ok { color: var(--green); font-weight: 700; }
+.telemetry-text .hl { color: var(--blue); font-weight: 700; }
+.telemetry-text .sel { color: var(--red); font-weight: 700; }
+.telemetry-text .dark-strong { color: var(--text-main); font-weight: 700; }
+
+/* Main 3-Column Machine Workspace */
+.main-grid {
+  position: absolute;
+  top: 84px;
+  left: 10px;
+  right: 10px;
+  bottom: 84px;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 316px;
+  gap: 12px;
+}
+
+.left-col,
+.right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.panel-head {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-mid);
+  background: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+  flex-shrink: 0;
+}
+.panel-head .tag-meta { color: var(--text-muted); font-weight: 700; }
+.panel-head .tag-green { color: var(--green); font-weight: 700; }
+
+/* Left: Flat 16 Opcodes */
+.opcode-panel { flex: 1; min-height: 0; }
+.opcode-grid {
+  padding: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  flex: 1;
+  align-content: stretch;
+}
+
+.op-btn {
+  font-family: inherit;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.op-btn:hover {
+  background: #eff6ff;
+  border-color: var(--blue);
+}
+.op-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.op-code {
+  font-size: 11px;
+  font-weight: 700;
+}
+.op-tag {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-light);
+}
+.op-btn.active .op-tag {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Left: Precision Stepper */
+.stepper-panel { flex-shrink: 0; }
+.stepper-body {
+  padding: 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.step-btn {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 0;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.step-btn:hover {
+  background: #f1f5f9;
+}
+.step-btn.active {
+  background: var(--text-main);
+  color: #ffffff;
+}
+.val-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding-top: 2px;
+}
+.val-readout .v { color: var(--text-main); font-weight: 700; }
+.val-readout .t { color: var(--text-muted); font-weight: 600; }
+
+/* Center: White-Ground Set-of-Mark 2D Viewport */
+.viewport-panel {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.vp-header {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-mid);
+  background: var(--bg-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.vp-header .title { font-weight: 700; color: var(--text-main); }
+.vp-header .meta { font-weight: 600; color: var(--text-muted); font-size: 10.5px; }
+
+.vp-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+#z0-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.mcp-exec-banner {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border: 1.5px solid var(--blue);
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--blue);
+  box-shadow: 0 4px 14px rgba(0, 71, 255, 0.14);
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 0.9s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.55; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* Right Module 1: MCP Protocol Bus */
+.mcp-panel { flex-shrink: 0; }
+.mcp-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-weight: 700;
+  font-size: 10.5px;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.mcp-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mcp-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.mcp-endpoint { font-weight: 700; color: var(--text-main); }
+.mcp-proto {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--blue);
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  padding: 1px 5px;
+}
+
+.mcp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.mcp-tool-btn {
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 5px 3px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.mcp-tool-btn:hover {
+  background: #eff6ff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.mcp-tool-btn.flash {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.mcp-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+.mcp-act-btn {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.mcp-act-btn:hover {
+  background: var(--text-main);
+  color: #ffffff;
+}
+.mcp-act-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.mcp-act-btn.primary:hover {
+  background: #0037cc;
+}
+.mcp-act-btn.vermilion {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+.mcp-act-btn.vermilion:hover {
+  background: #d93200;
+}
+
+.mobile-only,
+.mobile-crc-pill,
+.mobile-tab-bar,
+.mobile-prj-row {
+  display: none;
+}
+
+.mcp-log {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 6px;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  background: #ffffff;
+}
+.mcp-log-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mcp-log-line.ok {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* Right Module 2: Scene AST */
+.ast-panel { flex: 1; min-height: 110px; }
+.ast-body {
+  padding: 6px 8px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ast-row {
+  display: grid;
+  grid-template-columns: 34px 12px 1fr 64px 20px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.1s;
+}
+.ast-row:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-mid);
+}
+.ast-row.selected {
+  background: #eff6ff;
+  border-color: var(--blue);
+}
+.ast-id { font-weight: 700; color: var(--text-main); }
+.ast-swatch {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--border-strong);
+}
+.ast-name {
+  color: var(--text-main);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ast-dims {
+  color: var(--text-muted);
+  font-size: 9.5px;
+  text-align: right;
+}
+.ast-z {
+  color: var(--text-light);
+  font-size: 9.5px;
+  text-align: right;
+  font-weight: 700;
+}
+
+/* Right Module 3: Native Export Bus */
+.export-panel { flex-shrink: 0; }
+.export-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.exp-btn {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 6px 0;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.exp-btn:hover {
+  background: var(--text-main);
+  color: #ffffff;
+}
+.exp-btn.psd {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+.exp-btn.psd:hover { background: #0037cc; }
+.exp-btn.ai {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+.exp-btn.ai:hover { background: #d93200; }
+
+.exp-out {
+  font-size: 10px;
+  color: var(--green);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right Module 4: Compact 2D RGB State Matrix Strip */
+.qr-strip-panel {
+  flex-shrink: 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+}
+.qr-box {
+  width: 68px;
+  height: 68px;
+  padding: 3px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+#rgb-qr {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.qr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.qr-crc-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.qr-sync-line {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* Bottom Pure Machine Bus */
+.bottom-bus {
+  position: absolute;
+  bottom: 10px;
+  left: 84px;
+  right: 84px;
+  height: 62px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  gap: 12px;
+}
+.bus-left {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bus-left b { color: var(--text-main); }
+.bus-left .b-blue { color: var(--blue); font-weight: 700; }
+.bus-left .b-green { color: var(--green); font-weight: 700; }
+.bus-left .b-dark { color: var(--text-main); font-weight: 700; }
+
+.bus-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.b-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+}
+.b-badge.live {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  padding: 7px 16px;
+  background: var(--text-main);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid var(--text-main);
+  box-shadow: 0 6px 20px rgba(10, 10, 13, 0.16);
+  max-width: calc(100vw - 24px);
+  text-align: center;
+}
+
+/* =========================================================
+   MOBILE & TABLET RESPONSIVE VIEWPORT (<= 960px)
+   Touch + 4-Tab Segmented Machine Deck (Swiss Pure White)
+   ========================================================= */
+@media (max-width: 960px) {
+  .desktop-only,
+  .sub-row,
+  .bottom-bus,
+  .at-bl,
+  .at-br {
+    display: none !important;
+  }
+
+  .mobile-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-stage {
+    width: 100vw;
+    height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .ai-viewport {
+    display: flex;
+    flex-direction: column;
+    padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)) 6px;
+    gap: 6px;
+  }
+
+  .apriltag.at-tl,
+  .apriltag.at-tr {
+    top: max(6px, env(safe-area-inset-top));
+    width: 38px;
+    height: 38px;
+    padding: 3px;
+  }
+  .apriltag.at-tl { left: 6px; }
+  .apriltag.at-tr { right: 6px; }
+
+  .top-bus {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: 38px;
+    margin: 0 44px;
+    padding: 0 6px;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .top-row {
+    gap: 4px;
+  }
+  .mode-pills,
+  .top-right-group,
+  .prj-actions {
+    gap: 4px;
+  }
+  .pill {
+    font-size: 9.5px;
+    padding: 2.5px 5px;
+    letter-spacing: 0.01em;
+  }
+  .mobile-crc-pill {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .main-grid {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Upper-Middle Full-Width Touch Set-of-Mark Canvas */
+  .viewport-panel {
+    order: 1;
+    flex: 0 0 43%;
+    min-height: 205px;
+  }
+  .vp-header {
+    padding: 4px 8px;
+    font-size: 9.5px;
+  }
+  .vp-header .meta {
+    display: none;
+  }
+  #z0-canvas {
+    touch-action: manipulation;
+  }
+
+  /* 4-Tab Segmented Machine Deck Bar */
+  .mobile-tab-bar {
+    order: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .m-tab {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border: 1.5px solid var(--border-strong);
+    background: #ffffff;
+    color: var(--text-main);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  /* Lower-Half Active Machine Deck Panel */
+  .left-col,
+  .right-col {
+    order: 3;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+  }
+
+  /* Tab Visibility Rules */
+  .main-grid[data-mobile-tab="mcp"] .left-col,
+  .main-grid[data-mobile-tab="mcp"] .ast-panel,
+  .main-grid[data-mobile-tab="mcp"] .export-panel {
+    display: none;
+  }
+
+  .main-grid[data-mobile-tab="opcodes"] .right-col {
+    display: none;
+  }
+
+  .main-grid[data-mobile-tab="ast"] .left-col,
+  .main-grid[data-mobile-tab="ast"] .mcp-panel,
+  .main-grid[data-mobile-tab="ast"] .export-panel,
+  .main-grid[data-mobile-tab="ast"] .qr-strip-panel {
+    display: none;
+  }
+
+  .main-grid[data-mobile-tab="export"] .left-col,
+  .main-grid[data-mobile-tab="export"] .mcp-panel,
+  .main-grid[data-mobile-tab="export"] .ast-panel {
+    display: none;
+  }
+
+  /* Mobile Compact Grids & Touch Targets */
+  .opcode-panel {
+    flex: 0 0 auto;
+  }
+  .opcode-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 6px;
+  }
+  .op-btn {
+    padding: 7px 5px;
+    justify-content: center;
+  }
+  .op-tag {
+    display: none;
+  }
+  .op-code {
+    font-size: 10px;
+  }
+
+  .mobile-prj-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding-top: 2px;
+  }
+  .mobile-prj-row .pill {
+    padding: 6px 2px;
+    font-size: 10px;
+  }
+
+  .mcp-body {
+    padding: 7px;
+    gap: 6px;
+  }
+  .mcp-tool-btn {
+    padding: 8px 3px;
+    font-size: 10px;
+  }
+  .mcp-act-btn {
+    padding: 8px 4px;
+    font-size: 10.5px;
+  }
+  .exp-btn {
+    padding: 10px 0;
+    font-size: 11px;
+  }
+  .ast-row {
+    padding: 7px 6px;
+    font-size: 11px;
+  }
+  .qr-strip-panel {
+    padding: 6px 8px;
+  }
+  .qr-box {
+    width: 54px;
+    height: 54px;
+  }
+  .toast {
+    top: max(50px, calc(env(safe-area-inset-top) + 44px));
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-crc-pill {
+    display: none;
+  }
+  .mcp-act-btn {
+    font-size: 9.5px;
+    padding: 8px 2px;
+    white-space: nowrap;
+  }
+}
+  </style>
+</head>
+<body>
+  <div id="app" class="app-stage">
+    <!-- =====================================================
+         PURE AI-NATIVE 2D ENGINEERING VIEWPORT (WHITE GROUND)
+         ===================================================== -->
+    <main id="ai-viewport" class="ai-viewport" aria-label="Aether Pure AI-Native 2D Viewport">
+      <!-- 4-Corner AprilTag 36h11 Spatial Calibration Fiducials -->
+      <div class="apriltag at-tl" title="AprilTag 36h11 · TL"><svg id="at-tl" viewBox="0 0 8 8"></svg></div>
+      <div class="apriltag at-tr" title="AprilTag 36h11 · TR"><svg id="at-tr" viewBox="0 0 8 8"></svg></div>
+      <div class="apriltag at-bl" title="AprilTag 36h11 · BL"><svg id="at-bl" viewBox="0 0 8 8"></svg></div>
+      <div class="apriltag at-br" title="AprilTag 36h11 · BR"><svg id="at-br" viewBox="0 0 8 8"></svg></div>
+
+      <!-- Top Mode, Project Lifecycle & Telemetry Bus -->
+      <header class="top-bus">
+        <div class="top-row">
+          <div class="mode-pills">
+            <span class="pill solid-blue">[2D:VEC]</span>
+            <span class="pill solid-red desktop-only">[UI:LAY]</span>
+            <span class="pill solid-green" id="mcp-top-pill">[MCP:ONLINE]</span>
+            <span id="prj-name" class="prj-label desktop-only">PRJ:aether_poster_v1.omd</span>
+          </div>
+          <div class="top-right-group">
+            <div class="prj-actions">
+              <button class="pill btn-pill desktop-only" data-prj="new">[NEW]</button>
+              <button class="pill btn-pill desktop-only" data-prj="open">[OPEN]</button>
+              <button class="pill btn-pill desktop-only" data-prj="save">[SAVE]</button>
+              <button class="pill btn-pill desktop-only" data-prj="snap">[SNAP]</button>
+              <button class="pill btn-pill" data-prj="undo">[UNDO]</button>
+              <button class="pill btn-pill" data-prj="redo">[REDO]</button>
+            </div>
+            <span class="mobile-crc-pill" id="mobile-crc-pill">CRC:0xB22F09</span>
+            <div class="barcode desktop-only" id="rgb-barcode" title="Real-time RGB Telemetry Strip"></div>
+          </div>
+        </div>
+        <div class="top-row sub-row">
+          <div class="telemetry-text" id="telemetry-line">
+            <span class="ok">SYS:OK</span> | FRAME:<span class="hl" id="hud-frame">0x4F2A</span> | SEL:<span class="sel" id="hud-sel">[#01,#02]</span> | OP:<span class="ok" id="hud-op">0x00-&gt;READY</span> | NODES:<span class="hl" id="hud-nodes">07</span>
+          </div>
+          <div class="telemetry-text muted">
+            MCP_BUS:<span class="ok" id="hud-mcp-bus">JSON-RPC 2.0 (/mcp)</span> | TOOLS:<span class="hl">08</span> | <span class="dark-strong">PURE AI VIEWPORT</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 3-Column Machine Workspace (Desktop) / Canvas + 4-Tab Machine Deck (Mobile) -->
+      <section class="main-grid" id="main-grid" data-mobile-tab="mcp">
+        <!-- Left Deck: Flat 16 Opcodes + Precision Stepper -->
+        <aside class="left-col">
+          <div class="panel opcode-panel">
+            <div class="panel-head">
+              <span>2D VECTOR &amp; UI OPCODES</span>
+              <span class="tag-meta">[FLAT:16]</span>
+            </div>
+            <div class="opcode-grid" id="opcode-grid"></div>
+          </div>
+
+          <div class="panel stepper-panel">
+            <div class="panel-head">
+              <span>PRECISION STEPPER</span>
+              <span class="tag-green">[SNAP:1PX]</span>
+            </div>
+            <div class="stepper-body">
+              <div class="step-row">
+                <button class="step-btn" data-step="-10">[-10]</button>
+                <button class="step-btn" data-step="-1">[-1]</button>
+                <button class="step-btn active" data-step="1">[+1]</button>
+                <button class="step-btn" data-step="10">[+10]</button>
+              </div>
+              <div class="val-readout">
+                <span class="v" id="stepper-dim">1200 × 800 px</span>
+                <span class="t" id="stepper-tol">300 DPI</span>
+              </div>
+              <div class="mobile-prj-row">
+                <button class="pill btn-pill" data-prj="new">[NEW]</button>
+                <button class="pill btn-pill" data-prj="open">[OPEN]</button>
+                <button class="pill btn-pill" data-prj="save">[SAVE]</button>
+                <button class="pill btn-pill" data-prj="snap">[SNAP]</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center: Interactive 2D Set-of-Mark Vector Viewport (White Ground) -->
+        <section class="viewport-panel">
+          <div class="vp-header">
+            <span class="title">2D VECTOR / UI SET-OF-MARK VIEWPORT [SOM + HEX RULERS]</span>
+            <span class="meta" id="vp-meta">ARTBOARD:1200×800 · SOM:ON · WHITE_GROUND</span>
+          </div>
+          <div class="vp-canvas-wrap" id="vp-canvas-wrap">
+            <canvas id="z0-canvas"></canvas>
+            <div id="mcp-exec-banner" class="mcp-exec-banner hidden">
+              <span class="pulse-dot"></span>
+              <span id="mcp-exec-label">MCP tools/call executing...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mobile-Only 4-Tab Segmented Machine Deck Switcher -->
+        <nav class="mobile-tab-bar" id="mobile-tab-bar" aria-label="Mobile Machine Deck Tabs">
+          <button class="m-tab active" data-mtab="mcp">MCP</button>
+          <button class="m-tab" data-mtab="opcodes">OPCODES</button>
+          <button class="m-tab" data-mtab="ast">AST</button>
+          <button class="m-tab" data-mtab="export">EXPORT</button>
+        </nav>
+
+        <!-- Right Deck: MCP Protocol Bus + Scene AST + Native Export Bus + 2D RGB State Matrix -->
+        <aside class="right-col">
+          <!-- Module 1: Native MCP Protocol Bus -->
+          <div class="panel mcp-panel">
+            <div class="panel-head">
+              <span>MCP PROTOCOL BUS [JSON-RPC 2.0]</span>
+              <span class="mcp-live-badge" id="mcp-live-badge"><span class="live-dot"></span>LIVE</span>
+            </div>
+            <div class="mcp-body">
+              <div class="mcp-meta-row">
+                <span class="mcp-endpoint" id="mcp-endpoint-label">POST /mcp · 8 TOOLS</span>
+                <span class="mcp-proto">v2025-06</span>
+              </div>
+              <div class="mcp-tools-grid" id="mcp-tools-grid"></div>
+              <div class="mcp-actions-row">
+                <button class="mcp-act-btn primary" id="btn-mcp-test">[TEST MCP]</button>
+                <button class="mcp-act-btn desktop-only" id="btn-mcp-copy">[COPY CFG]</button>
+                <button class="mcp-act-btn" id="btn-mcp-preset">[PRESET]</button>
+                <button class="mcp-act-btn mobile-only vermilion" data-export="psd">EXPORT PSD</button>
+              </div>
+              <div class="mcp-log" id="mcp-log">
+                <div class="mcp-log-line">&gt; initialize: aether-2d-mcp v1.0.0</div>
+                <div class="mcp-log-line ok">&rarr; READY · POST /mcp (8 tools)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Module 2: Scene AST Layers -->
+          <div class="panel ast-panel">
+            <div class="panel-head">
+              <span>SCENE AST · LAYERS</span>
+              <span class="tag-green" id="ast-sync">[SYNC:OK]</span>
+            </div>
+            <div class="ast-body" id="ast-list"></div>
+          </div>
+
+          <!-- Module 3: Native Export Bus -->
+          <div class="panel export-panel">
+            <div class="panel-head">
+              <span>NATIVE EXPORT BUS</span>
+              <span class="tag-meta">[PSD / AI / 2D]</span>
+            </div>
+            <div class="export-body">
+              <div class="exp-grid">
+                <button class="exp-btn psd" data-export="psd" title="原生多图层 Adobe Photoshop 二进制 PSD">PSD</button>
+                <button class="exp-btn ai" data-export="ai" title="原生可编辑矢量 Adobe Illustrator AI">AI</button>
+                <button class="exp-btn" data-export="svg" title="标准分层矢量 SVG">SVG</button>
+                <button class="exp-btn" data-export="png" title="2× 高清无标注 PNG">PNG</button>
+                <button class="exp-btn" data-export="pdf" title="矢量印刷 PDF">PDF</button>
+                <button class="exp-btn" data-export="fig" title="Figma 节点结构 JSON">FIG</button>
+                <button class="exp-btn" data-export="webp" title="高压缩 WebP">WEBP</button>
+                <button class="exp-btn" data-export="omd" title="Aether .omd 工程文件">.OMD</button>
+              </div>
+              <div class="exp-out" id="export-status">READY: PSD (8BPS) + AI (VEC) + SVG + PNG</div>
+            </div>
+          </div>
+
+          <!-- Module 4: Compact 2D RGB State Matrix Strip -->
+          <div class="panel qr-strip-panel">
+            <div class="qr-box">
+              <canvas id="rgb-qr" width="84" height="84"></canvas>
+            </div>
+            <div class="qr-meta">
+              <div class="qr-crc-line">AST_CRC:<span id="qr-crc">0x4F2A9C</span></div>
+              <div class="qr-sync-line">[SYNC] · 2D RGB STATE MATRIX</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Bottom Pure Machine Bus -->
+      <footer class="bottom-bus">
+        <div class="bus-left">
+          <b>AETHER · PHASE 1 2D AI-NATIVE ENGINE</b> | FIDUCIAL: <span class="b-blue">APRILTAG_36H11 (4x)</span> | MCP: <span class="b-green">JSON-RPC 2.0</span> | EXPORT: <span class="b-dark">PSD(8BPS) + AI(VEC) + SVG + PNG</span>
+        </div>
+        <div class="bus-badges">
+          <span class="b-badge">[PURE AI MODE]</span>
+          <span class="b-badge live">[WHITE CANVAS READY]</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Minimal Machine Toast & Hidden .omd File Input -->
+    <div id="toast" class="toast hidden"></div>
+    <input id="omd-file-input" type="file" accept=".omd,.json" class="hidden" />
+  </div>
+
+  <script>
+(function () {
+  "use strict";
+
+// ===== engine/vector2d.js =====
+/**
+ * Aether Phase 1 · 2D Vector, Set-of-Mark & Scene AST Engine (White-Ground Pure AI Demo)
+ * Supports deterministic 2D primitives (rect, circle, arc, polygon, text),
+ * non-destructive History DAG (undo/redo/snapshots), CRC32 AST state hash,
+ * and clean offscreen per-layer rasterization for native PSD/PNG exports.
+ */
+
+const DEFAULT_ARTBOARD = { width: 1200, height: 800, background: "#FFFFFF" };
+
+/** CRC32 lookup table for deterministic AST_CRC 2D RGB state matrix */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Hex(str) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < str.length; i++) {
+    crc = CRC_TABLE[(crc ^ str.charCodeAt(i)) & 0xFF] ^ (crc >>> 8);
+  }
+  return "0x" + ((crc ^ 0xFFFFFFFF) >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 6);
+}
+
+/** Initial Swiss-modernist pure-white 2D showcase scene matching Aether's visual identity */
+function createDefaultScene() {
+  return {
+    schema: "aether.omd.v1",
+    name: "aether_poster_v1",
+    artboard: { width: 1200, height: 800, background: "#FFFFFF" },
+    nodes: [
+      {
+        id: "N01",
+        som: "#01",
+        name: "Klein_Arc_Hero",
+        type: "arc",
+        cx: 438, cy: 404, outerR: 242, innerR: 124,
+        startDeg: 138, endDeg: 382,
+        fill: "#0047FF",
+        stroke: "none",
+        strokeWidth: 0,
+        opacity: 1,
+        z: 1,
+        visible: true,
+      },
+      {
+        id: "N02",
+        som: "#02",
+        name: "Vermilion_Orb",
+        type: "circle",
+        cx: 626, cy: 326, r: 124,
+        fill: "#FF3B00",
+        stroke: "none",
+        strokeWidth: 0,
+        opacity: 1,
+        z: 2,
+        visible: true,
+      },
+      {
+        id: "N03",
+        som: "#03",
+        name: "Obsidian_Core",
+        type: "circle",
+        cx: 492, cy: 416, r: 100,
+        fill: "#0A0A0D",
+        stroke: "#0A0A0D",
+        strokeWidth: 2,
+        opacity: 1,
+        z: 3,
+        visible: true,
+      },
+      {
+        id: "N04",
+        som: "#04",
+        name: "Structural_Ring",
+        type: "circle",
+        cx: 492, cy: 416, r: 138,
+        fill: "none",
+        stroke: "#0A0A0D",
+        strokeWidth: 3,
+        opacity: 0.9,
+        z: 4,
+        visible: true,
+      },
+      {
+        id: "N05",
+        som: "#05",
+        name: "Grid_Module_Right",
+        type: "rect",
+        x: 798, y: 454, w: 280, h: 204, r: 0,
+        fill: "#F8FAFC",
+        stroke: "#0A0A0D",
+        strokeWidth: 2,
+        opacity: 1,
+        z: 5,
+        visible: true,
+      },
+      {
+        id: "N06",
+        som: "#06",
+        name: "Brand_Title",
+        type: "text",
+        x: 798, y: 274,
+        text: "AETHER",
+        fontSize: 68,
+        fontWeight: "800",
+        fontFamily: "Helvetica, Arial, sans-serif",
+        fill: "#0A0A0D",
+        opacity: 1,
+        z: 6,
+        visible: true,
+      },
+      {
+        id: "N07",
+        som: "#07",
+        name: "Subtitle_Tag",
+        type: "text",
+        x: 800, y: 328,
+        text: "AI-NATIVE 2D · MCP",
+        fontSize: 22,
+        fontWeight: "700",
+        fontFamily: "Menlo, monospace",
+        fill: "#0047FF",
+        opacity: 1,
+        z: 7,
+        visible: true,
+      },
+    ],
+  };
+}
+
+/** Preset demo scenes callable directly via MCP `demo_run` tool */
+const DEMO_PRESETS = {
+  swiss_poster: () => createDefaultScene(),
+  brand_logo: () => ({
+    schema: "aether.omd.v1",
+    name: "aether_brand_mark",
+    artboard: { width: 1200, height: 800, background: "#FFFFFF" },
+    nodes: [
+      { id: "N01", som: "#01", name: "Squircle_Base", type: "rect", x: 350, y: 150, w: 500, h: 500, r: 112, fill: "#FFFFFF", stroke: "#0A0A0D", strokeWidth: 4, opacity: 1, z: 1, visible: true },
+      { id: "N02", som: "#02", name: "Klein_Circle", type: "circle", cx: 525, cy: 400, r: 148, fill: "#0047FF", stroke: "none", strokeWidth: 0, opacity: 1, z: 2, visible: true },
+      { id: "N03", som: "#03", name: "Vermilion_Circle", type: "circle", cx: 675, cy: 400, r: 148, fill: "#FF3B00", stroke: "none", strokeWidth: 0, opacity: 1, z: 3, visible: true },
+      { id: "N04", som: "#04", name: "Lens_Core", type: "circle", cx: 600, cy: 400, r: 86, fill: "#0A0A0D", stroke: "none", strokeWidth: 0, opacity: 1, z: 4, visible: true },
+      { id: "N05", som: "#05", name: "Wordmark", type: "text", x: 472, y: 726, text: "AETHER SYSTEM", fontSize: 32, fontWeight: "800", fontFamily: "Helvetica, Arial, sans-serif", fill: "#0A0A0D", opacity: 1, z: 5, visible: true },
+    ],
+  }),
+  ui_wireframe: () => ({
+    schema: "aether.omd.v1",
+    name: "aether_ui_card_spec",
+    artboard: { width: 1200, height: 800, background: "#FFFFFF" },
+    nodes: [
+      { id: "N01", som: "#01", name: "Card_Shell", type: "rect", x: 160, y: 110, w: 880, h: 580, r: 20, fill: "#F8FAFC", stroke: "#0A0A0D", strokeWidth: 3, opacity: 1, z: 1, visible: true },
+      { id: "N02", som: "#02", name: "Header_Bar", type: "rect", x: 160, y: 110, w: 880, h: 86, r: 20, fill: "#0A0A0D", stroke: "none", strokeWidth: 0, opacity: 1, z: 2, visible: true },
+      { id: "N03", som: "#03", name: "Header_Title", type: "text", x: 208, y: 164, text: "MCP WORKSPACE · GRID 16PX", fontSize: 26, fontWeight: "700", fontFamily: "Menlo, monospace", fill: "#FFFFFF", opacity: 1, z: 3, visible: true },
+      { id: "N04", som: "#04", name: "Metric_Card_A", type: "rect", x: 208, y: 242, w: 368, h: 210, r: 12, fill: "#FFFFFF", stroke: "#0047FF", strokeWidth: 3, opacity: 1, z: 4, visible: true },
+      { id: "N05", som: "#05", name: "Metric_Card_B", type: "rect", x: 616, y: 242, w: 376, h: 210, r: 12, fill: "#FFFFFF", stroke: "#FF3B00", strokeWidth: 3, opacity: 1, z: 5, visible: true },
+      { id: "N06", som: "#06", name: "Primary_CTA", type: "rect", x: 208, y: 500, w: 280, h: 68, r: 10, fill: "#0047FF", stroke: "none", strokeWidth: 0, opacity: 1, z: 6, visible: true },
+      { id: "N07", som: "#07", name: "CTA_Label", type: "text", x: 262, y: 544, text: "EXECUTE MCP", fontSize: 24, fontWeight: "700", fontFamily: "Menlo, monospace", fill: "#FFFFFF", opacity: 1, z: 7, visible: true },
+    ],
+  }),
+};
+
+/** Compute axis-aligned bounding box of a 2D AST node in artboard coordinates */
+function getNodeBounds(node) {
+  switch (node.type) {
+    case "rect":
+      return { x: node.x, y: node.y, w: node.w, h: node.h };
+    case "circle":
+      return { x: node.cx - node.r, y: node.cy - node.r, w: node.r * 2, h: node.r * 2 };
+    case "arc": {
+      const r = node.outerR || 100;
+      return { x: node.cx - r, y: node.cy - r, w: r * 2, h: r * 2 };
+    }
+    case "polygon": {
+      const pts = node.points || [];
+      if (!pts.length) return { x: 0, y: 0, w: 0, h: 0 };
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const [px, py] of pts) {
+        if (px < minX) minX = px;
+        if (py < minY) minY = py;
+        if (px > maxX) maxX = px;
+        if (py > maxY) maxY = py;
+      }
+      return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    }
+    case "text": {
+      const fs = node.fontSize || 32;
+      const text = node.text || "";
+      let charUnits = 0;
+      for (const ch of text) charUnits += ch.charCodeAt(0) > 127 ? 1.05 : 0.62;
+      const w = Math.max(40, Math.round(charUnits * fs));
+      const h = Math.round(fs * 1.25);
+      return { x: node.x, y: node.y - fs * 0.92, w, h };
+    }
+    default:
+      return { x: 0, y: 0, w: 100, h: 100 };
+  }
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.max(0, Math.min(r || 0, Math.abs(w) / 2, Math.abs(h) / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+/** Draw a single 2D AST node onto a CanvasRenderingContext2D */
+function drawNodeOnCtx(ctx, node) {
+  if (node.visible === false) return;
+  ctx.save();
+  ctx.globalAlpha = node.opacity !== undefined ? node.opacity : 1;
+
+  if (node.rotation) {
+    const b = getNodeBounds(node);
+    const cx = b.x + b.w / 2;
+    const cy = b.y + b.h / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate((node.rotation * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+
+  switch (node.type) {
+    case "rect": {
+      drawRoundedRectPath(ctx, node.x, node.y, node.w, node.h, node.r || 0);
+      if (node.fill && node.fill !== "none") {
+        ctx.fillStyle = node.fill;
+        ctx.fill();
+      }
+      if (node.stroke && node.stroke !== "none" && (node.strokeWidth || 0) > 0) {
+        ctx.strokeStyle = node.stroke;
+        ctx.lineWidth = node.strokeWidth;
+        ctx.stroke();
+      }
+      break;
+    }
+    case "circle": {
+      ctx.beginPath();
+      ctx.arc(node.cx, node.cy, Math.max(1, node.r), 0, Math.PI * 2);
+      ctx.closePath();
+      if (node.fill && node.fill !== "none") {
+        ctx.fillStyle = node.fill;
+        ctx.fill();
+      }
+      if (node.stroke && node.stroke !== "none" && (node.strokeWidth || 0) > 0) {
+        ctx.strokeStyle = node.stroke;
+        ctx.lineWidth = node.strokeWidth;
+        ctx.stroke();
+      }
+      break;
+    }
+    case "arc": {
+      const a0 = ((node.startDeg || 0) * Math.PI) / 180;
+      const a1 = ((node.endDeg || 270) * Math.PI) / 180;
+      const R = Math.max(2, node.outerR || 120);
+      const r = Math.max(0, node.innerR || 0);
+      ctx.beginPath();
+      ctx.arc(node.cx, node.cy, R, a0, a1, false);
+      if (r > 0) {
+        ctx.arc(node.cx, node.cy, r, a1, a0, true);
+      } else {
+        ctx.lineTo(node.cx, node.cy);
+      }
+      ctx.closePath();
+      if (node.fill && node.fill !== "none") {
+        ctx.fillStyle = node.fill;
+        ctx.fill();
+      }
+      if (node.stroke && node.stroke !== "none" && (node.strokeWidth || 0) > 0) {
+        ctx.strokeStyle = node.stroke;
+        ctx.lineWidth = node.strokeWidth;
+        ctx.stroke();
+      }
+      break;
+    }
+    case "polygon": {
+      const pts = node.points || [];
+      if (pts.length >= 2) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        if (node.fill && node.fill !== "none") {
+          ctx.fillStyle = node.fill;
+          ctx.fill();
+        }
+        if (node.stroke && node.stroke !== "none" && (node.strokeWidth || 0) > 0) {
+          ctx.strokeStyle = node.stroke;
+          ctx.lineWidth = node.strokeWidth;
+          ctx.stroke();
+        }
+      }
+      break;
+    }
+    case "text": {
+      const fs = node.fontSize || 32;
+      const fw = node.fontWeight || "600";
+      const ff = node.fontFamily || "Helvetica, Arial, sans-serif";
+      ctx.font = `${fw} ${fs}px ${ff}`;
+      ctx.fillStyle = node.fill || "#0A0A0D";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(node.text || "", node.x, node.y);
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+/** Render clean artboard without Set-of-Mark annotations (for PNG/WebP/PSD composite) */
+function renderCleanCanvas(scene, scale = 1) {
+  const { width, height, background } = scene.artboard;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  if (background && background !== "transparent") {
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+  }
+  const sorted = [...scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const node of sorted) drawNodeOnCtx(ctx, node);
+  return canvas;
+}
+
+/** Render a single AST node isolated on a transparent canvas (for multi-layer PSD) */
+function renderSingleLayerCanvas(scene, node) {
+  const { width, height } = scene.artboard;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width);
+  canvas.height = Math.round(height);
+  const ctx = canvas.getContext("2d");
+  const clone = { ...node, visible: true, opacity: 1 };
+  drawNodeOnCtx(ctx, clone);
+  return canvas;
+}
+
+/** Stateful deterministic 2D Vector AST Engine with History DAG */
+class VectorEngine {
+  constructor(initialScene = createDefaultScene()) {
+    this.scene = structuredClone(initialScene);
+    this.selectedIds = ["N01", "N02"];
+    this.history = [structuredClone(this.scene)];
+    this.historyIndex = 0;
+    this.snapshots = [];
+    this.frameCounter = 0x4F2A;
+    this.lastOp = "0x00->READY";
+    this.listeners = new Set();
+  }
+
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  emit() {
+    this.frameCounter = (this.frameCounter + 1) & 0xFFFF;
+    for (const fn of this.listeners) fn(this);
+  }
+
+  commit(opLabel) {
+    this.history = this.history.slice(0, this.historyIndex + 1);
+    this.history.push(structuredClone(this.scene));
+    if (this.history.length > 60) this.history.shift();
+    this.historyIndex = this.history.length - 1;
+    this.lastOp = opLabel || "0x01->ACK";
+    this.emit();
+  }
+
+  getAstCrc() {
+    return crc32Hex(JSON.stringify(this.scene));
+  }
+
+  getFrameHex() {
+    return "0x" + this.frameCounter.toString(16).toUpperCase().padStart(4, "0");
+  }
+
+  getNextIds() {
+    let maxNum = 0;
+    for (const n of this.scene.nodes) {
+      const m = /^N(\d+)$/.exec(n.id || "");
+      if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+    }
+    const next = maxNum + 1;
+    const pad = String(next).padStart(2, "0");
+    return { id: `N${pad}`, som: `#${pad}` };
+  }
+
+  selectNode(id, multi = false) {
+    if (!id) {
+      this.selectedIds = [];
+    } else if (multi) {
+      if (this.selectedIds.includes(id)) {
+        this.selectedIds = this.selectedIds.filter((x) => x !== id);
+      } else {
+        this.selectedIds = [...this.selectedIds, id];
+      }
+    } else {
+      this.selectedIds = [id];
+    }
+    this.emit();
+  }
+
+  getSelectedNodes() {
+    return this.scene.nodes.filter((n) => this.selectedIds.includes(n.id));
+  }
+
+  undo() {
+    if (this.historyIndex > 0) {
+      this.historyIndex--;
+      this.scene = structuredClone(this.history[this.historyIndex]);
+      this.lastOp = "0F:UND->ACK";
+      this.emit();
+      return true;
+    }
+    return false;
+  }
+
+  redo() {
+    if (this.historyIndex < this.history.length - 1) {
+      this.historyIndex++;
+      this.scene = structuredClone(this.history[this.historyIndex]);
+      this.lastOp = "REDO->ACK";
+      this.emit();
+      return true;
+    }
+    return false;
+  }
+
+  snapshot() {
+    const snap = {
+      id: `SNAP_${String(this.snapshots.length + 1).padStart(2, "0")}`,
+      crc: this.getAstCrc(),
+      timestamp: new Date().toISOString(),
+      scene: structuredClone(this.scene),
+    };
+    this.snapshots.push(snap);
+    this.lastOp = `SNAP:${snap.id}->OK`;
+    this.emit();
+    return snap;
+  }
+
+  resetNew(name = "untitled_2d_v1") {
+    this.scene = {
+      schema: "aether.omd.v1",
+      name,
+      artboard: { ...DEFAULT_ARTBOARD },
+      nodes: [],
+    };
+    this.selectedIds = [];
+    this.commit("NEW->ACK");
+  }
+
+  loadSceneObject(obj) {
+    if (!obj || !obj.artboard || !Array.isArray(obj.nodes)) {
+      throw new Error("无效的 .omd 工程文件格式");
+    }
+    this.scene = structuredClone(obj);
+    this.selectedIds = this.scene.nodes.length ? [this.scene.nodes[0].id] : [];
+    this.commit("OPEN->ACK");
+  }
+
+  loadPreset(presetKey = "swiss_poster") {
+    const fn = DEMO_PRESETS[presetKey] || DEMO_PRESETS.swiss_poster;
+    this.scene = structuredClone(fn());
+    this.selectedIds = this.scene.nodes.slice(0, 2).map((n) => n.id);
+    this.commit(`DEMO:${presetKey}->ACK`);
+    return this.scene;
+  }
+
+  /** Apply an atomic opcode / MCP action */
+  applyAction(action) {
+    const op = action.opcode || "";
+    const p = action.params || {};
+
+    if (op === "RESET_SCENE") {
+      this.scene = {
+        schema: "aether.omd.v1",
+        name: p.name || "aether_mcp_scene",
+        artboard: {
+          width: p.width || 1200,
+          height: p.height || 800,
+          background: p.background || "#FFFFFF",
+        },
+        nodes: [],
+      };
+      this.selectedIds = [];
+      this.commit("RESET->ACK");
+      return { ok: true, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "ADD_NODE" || op === "00:VEC" || op === "02:REC") {
+      const ids = this.getNextIds();
+      const maxZ = this.scene.nodes.reduce((m, n) => Math.max(m, n.z || 0), 0);
+      const node = {
+        id: p.id || ids.id,
+        som: p.som || ids.som,
+        name: p.name || `Layer_${ids.id}`,
+        type: p.type || "rect",
+        fill: p.fill !== undefined ? p.fill : "#0047FF",
+        stroke: p.stroke !== undefined ? p.stroke : "none",
+        strokeWidth: p.strokeWidth !== undefined ? p.strokeWidth : 0,
+        opacity: p.opacity !== undefined ? p.opacity : 1,
+        z: p.z !== undefined ? p.z : maxZ + 1,
+        visible: true,
+        ...p,
+      };
+      this.scene.nodes.push(node);
+      this.selectedIds = [node.id];
+      this.commit(`${op || "ADD"}:${node.som}->ACK`);
+      return { ok: true, node, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "UPDATE_NODE" || op === "05:CLR" || op === "07:TRN" || op === "0C:ROT" || op === "0D:SCL") {
+      const targets = action.targetIds?.length ? action.targetIds : this.selectedIds;
+      let count = 0;
+      for (const n of this.scene.nodes) {
+        if (targets.includes(n.id) || targets.includes(n.som)) {
+          if (p.dx) {
+            if (n.x !== undefined) n.x += p.dx;
+            if (n.cx !== undefined) n.cx += p.dx;
+            if (n.points) n.points = n.points.map(([px, py]) => [px + p.dx, py]);
+          }
+          if (p.dy) {
+            if (n.y !== undefined) n.y += p.dy;
+            if (n.cy !== undefined) n.cy += p.dy;
+            if (n.points) n.points = n.points.map(([px, py]) => [px, py + p.dy]);
+          }
+          if (p.scale && p.scale !== 1) {
+            if (n.w !== undefined) n.w = Math.max(8, Math.round(n.w * p.scale));
+            if (n.h !== undefined) n.h = Math.max(8, Math.round(n.h * p.scale));
+            if (n.r !== undefined && n.type === "circle") n.r = Math.max(4, Math.round(n.r * p.scale));
+            if (n.outerR !== undefined) {
+              n.outerR = Math.max(8, Math.round(n.outerR * p.scale));
+              if (n.innerR) n.innerR = Math.max(2, Math.round(n.innerR * p.scale));
+            }
+            if (n.fontSize !== undefined) n.fontSize = Math.max(10, Math.round(n.fontSize * p.scale));
+          }
+          if (p.dRot) n.rotation = ((n.rotation || 0) + p.dRot) % 360;
+          if (p.fill !== undefined) n.fill = p.fill;
+          if (p.stroke !== undefined) n.stroke = p.stroke;
+          if (p.strokeWidth !== undefined) n.strokeWidth = p.strokeWidth;
+          if (p.opacity !== undefined) n.opacity = p.opacity;
+          if (p.text !== undefined) n.text = p.text;
+          if (p.name !== undefined) n.name = p.name;
+          if (p.zDelta) n.z = Math.max(1, (n.z || 1) + p.zDelta);
+          if (p.x !== undefined && n.x !== undefined) n.x = p.x;
+          if (p.y !== undefined && n.y !== undefined) n.y = p.y;
+          if (p.w !== undefined && n.w !== undefined) n.w = p.w;
+          if (p.h !== undefined && n.h !== undefined) n.h = p.h;
+          if (p.cx !== undefined && n.cx !== undefined) n.cx = p.cx;
+          if (p.cy !== undefined && n.cy !== undefined) n.cy = p.cy;
+          if (p.r !== undefined && n.r !== undefined) n.r = p.r;
+          count++;
+        }
+      }
+      this.commit(`${op}->ACK(${count})`);
+      return { ok: true, updated: count, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "DELETE_NODE") {
+      const targets = action.targetIds?.length ? action.targetIds : this.selectedIds;
+      const before = this.scene.nodes.length;
+      this.scene.nodes = this.scene.nodes.filter((n) => !targets.includes(n.id) && !targets.includes(n.som));
+      this.selectedIds = this.scene.nodes.length ? [this.scene.nodes[0].id] : [];
+      this.commit("DEL->ACK");
+      return { ok: true, deleted: before - this.scene.nodes.length, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "0A:SNP") {
+      for (const n of this.scene.nodes) {
+        if (n.x !== undefined) n.x = Math.round(n.x / 16) * 16;
+        if (n.y !== undefined) n.y = Math.round(n.y / 16) * 16;
+        if (n.cx !== undefined) n.cx = Math.round(n.cx / 16) * 16;
+        if (n.cy !== undefined) n.cy = Math.round(n.cy / 16) * 16;
+      }
+      this.commit("0A:SNP->16PX");
+      return { ok: true, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "09:MIR") {
+      const W = this.scene.artboard.width;
+      const targets = action.targetIds?.length ? action.targetIds : this.selectedIds;
+      for (const n of this.scene.nodes) {
+        if (targets.includes(n.id) || targets.includes(n.som)) {
+          if (n.x !== undefined && n.w !== undefined) n.x = W - n.x - n.w;
+          else if (n.cx !== undefined) n.cx = W - n.cx;
+        }
+      }
+      this.commit("09:MIR->ACK");
+      return { ok: true, astCrc: this.getAstCrc() };
+    }
+
+    if (op === "06:Z+") {
+      const targets = action.targetIds?.length ? action.targetIds : this.selectedIds;
+      const maxZ = this.scene.nodes.reduce((m, n) => Math.max(m, n.z || 0), 0);
+      for (const n of this.scene.nodes) {
+        if (targets.includes(n.id) || targets.includes(n.som)) n.z = maxZ + 1;
+      }
+      this.commit("06:Z+->TOP");
+      return { ok: true, astCrc: this.getAstCrc() };
+    }
+
+    return { ok: false, error: `Unknown opcode: ${op}` };
+  }
+}
+
+// ===== exporters/psd.js =====
+/**
+ * Aether Phase 1 · Native Adobe Photoshop (.psd) Binary Encoder (8BPS v1)
+ *
+ * Produces genuine, spec-compliant multi-layer RGBA PSD files with:
+ * - Independent named transparent layers for every 2D AST node + Background layer
+ * - PackBits RLE compression (compression=1) per scanline for compact valid files
+ * - Unicode layer names ('luni') + 300 DPI ResolutionInfo resource (0x03ED)
+ * - Merged composite RGBA preview for macOS QuickLook / Preview / Photoshop / Photopea / Affinity
+ */
+
+/** Dynamic Big-Endian binary writer */
+class BinWriter {
+  constructor(initialSize = 65536) {
+    this.buf = new Uint8Array(initialSize);
+    this.view = new DataView(this.buf.buffer);
+    this.pos = 0;
+  }
+  ensure(extra) {
+    if (this.pos + extra <= this.buf.length) return;
+    let next = this.buf.length * 2;
+    while (next < this.pos + extra) next *= 2;
+    const grown = new Uint8Array(next);
+    grown.set(this.buf);
+    this.buf = grown;
+    this.view = new DataView(this.buf.buffer);
+  }
+  u8(v) { this.ensure(1); this.buf[this.pos++] = v & 0xFF; }
+  u16(v) { this.ensure(2); this.view.setUint16(this.pos, v & 0xFFFF, false); this.pos += 2; }
+  i16(v) { this.ensure(2); this.view.setInt16(this.pos, v, false); this.pos += 2; }
+  u32(v) { this.ensure(4); this.view.setUint32(this.pos, v >>> 0, false); this.pos += 4; }
+  i32(v) { this.ensure(4); this.view.setInt32(this.pos, v | 0, false); this.pos += 4; }
+  ascii(str) {
+    this.ensure(str.length);
+    for (let i = 0; i < str.length; i++) this.buf[this.pos++] = str.charCodeAt(i) & 0x7F;
+  }
+  bytes(arr) {
+    this.ensure(arr.length);
+    this.buf.set(arr, this.pos);
+    this.pos += arr.length;
+  }
+  zeros(n) {
+    if (n <= 0) return;
+    this.ensure(n);
+    this.buf.fill(0, this.pos, this.pos + n);
+    this.pos += n;
+  }
+  toUint8Array() {
+    return this.buf.slice(0, this.pos);
+  }
+}
+
+/** PackBits RLE compression for one scanline (Adobe TIFF/PSD standard) */
+function encodePackBitsRow(row) {
+  const out = [];
+  const n = row.length;
+  let i = 0;
+  while (i < n) {
+    // Check for run of >= 3 identical bytes
+    let runLen = 1;
+    while (i + runLen < n && runLen < 128 && row[i + runLen] === row[i]) {
+      runLen++;
+    }
+    if (runLen >= 3) {
+      out.push((257 - runLen) & 0xFF);
+      out.push(row[i]);
+      i += runLen;
+    } else {
+      const litStart = i;
+      let litLen = 0;
+      while (i < n && litLen < 128) {
+        if (i + 2 < n && row[i] === row[i + 1] && row[i] === row[i + 2]) {
+          break;
+        }
+        i++;
+        litLen++;
+      }
+      out.push((litLen - 1) & 0xFF);
+      for (let k = litStart; k < litStart + litLen; k++) out.push(row[k]);
+    }
+  }
+  return new Uint8Array(out);
+}
+
+/** Encode a single 2D channel plane (w * h bytes) into PSD PackBits format */
+function encodeChannelPackBits(plane, w, h) {
+  const rowCounts = new Uint16Array(h);
+  const encodedRows = [];
+  let totalBytes = 0;
+  for (let y = 0; y < h; y++) {
+    const slice = plane.subarray(y * w, (y + 1) * w);
+    const enc = encodePackBitsRow(slice);
+    rowCounts[y] = enc.length;
+    encodedRows.push(enc);
+    totalBytes += enc.length;
+  }
+  // 2 bytes compression + 2*h row counts + encoded rows
+  const wOut = new BinWriter(2 + 2 * h + totalBytes);
+  wOut.u16(1); // compression = 1 (PackBits RLE)
+  for (let y = 0; y < h; y++) wOut.u16(rowCounts[y]);
+  for (const r of encodedRows) wOut.bytes(r);
+  return wOut.toUint8Array();
+}
+
+/** Compute tight non-transparent bounding box of RGBA ImageData */
+function findTightBounds(rgba, width, height) {
+  let minX = width, minY = height, maxX = -1, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    const rowOff = y * width * 4;
+    for (let x = 0; x < width; x++) {
+      if (rgba[rowOff + x * 4 + 3] > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) {
+    return { top: 0, left: 0, bottom: 0, right: 0 };
+  }
+  return { top: minY, left: minX, bottom: maxY + 1, right: maxX + 1 };
+}
+
+/** Extract 4 planar channels [-1(A), 0(R), 1(G), 2(B)] for a layer rect */
+function extractLayerChannels(rgba, fullW, bounds) {
+  const w = bounds.right - bounds.left;
+  const h = bounds.bottom - bounds.top;
+  if (w <= 0 || h <= 0) {
+    // Empty layer: 2-byte header (compression = 0 raw, 0 bytes data)
+    const empty = new Uint8Array([0, 0]);
+    return [
+      { id: -1, data: empty },
+      { id: 0, data: empty },
+      { id: 1, data: empty },
+      { id: 2, data: empty },
+    ];
+  }
+  const len = w * h;
+  const chA = new Uint8Array(len);
+  const chR = new Uint8Array(len);
+  const chG = new Uint8Array(len);
+  const chB = new Uint8Array(len);
+  let dst = 0;
+  for (let y = bounds.top; y < bounds.bottom; y++) {
+    let src = (y * fullW + bounds.left) * 4;
+    for (let x = 0; x < w; x++) {
+      chR[dst] = rgba[src];
+      chG[dst] = rgba[src + 1];
+      chB[dst] = rgba[src + 2];
+      chA[dst] = rgba[src + 3];
+      src += 4;
+      dst++;
+    }
+  }
+  return [
+    { id: -1, data: encodeChannelPackBits(chA, w, h) },
+    { id: 0, data: encodeChannelPackBits(chR, w, h) },
+    { id: 1, data: encodeChannelPackBits(chG, w, h) },
+    { id: 2, data: encodeChannelPackBits(chB, w, h) },
+  ];
+}
+
+/** Build a PSD layer record extra block (mask + blending ranges + Pascal name + UTF-16 'luni') */
+function buildLayerExtra(layerName) {
+  const w = new BinWriter(128);
+  // Layer mask data length = 0
+  w.u32(0);
+  // Layer blending ranges length = 0
+  w.u32(0);
+
+  // Pascal string (ASCII-safe), padded to multiple of 4 bytes including length byte
+  const asciiName = (layerName || "Layer").replace(/[^\x20-\x7E]/g, "_").slice(0, 60) || "Layer";
+  w.u8(asciiName.length);
+  w.ascii(asciiName);
+  const pascalTotal = 1 + asciiName.length;
+  const pad4 = (4 - (pascalTotal % 4)) % 4;
+  w.zeros(pad4);
+
+  // Additional Layer Info: Unicode layer name ('8BIM' + 'luni')
+  const uniName = layerName || "Layer";
+  const uniByteLen = 4 + uniName.length * 2;
+  const uniPad = (4 - (uniByteLen % 4)) % 4;
+  w.ascii("8BIM");
+  w.ascii("luni");
+  w.u32(uniByteLen + uniPad);
+  w.u32(uniName.length);
+  for (let i = 0; i < uniName.length; i++) {
+    w.u16(uniName.charCodeAt(i));
+  }
+  w.zeros(uniPad);
+
+  return w.toUint8Array();
+}
+
+/** Build Image Resources Section with 300 DPI ResolutionInfo (0x03ED) */
+function buildImageResources() {
+  const r = new BinWriter(64);
+  r.ascii("8BIM");
+  r.u16(0x03ED); // ResolutionInfo
+  r.u16(0);      // Empty Pascal name (padded to 2 bytes)
+  r.u32(16);     // Data size = 16 bytes
+  r.u32(300 << 16); // hRes = 300.0 fixed-point 16.16
+  r.u16(1);      // pixels per inch
+  r.u16(2);      // width unit: cm
+  r.u32(300 << 16); // vRes = 300.0 fixed-point 16.16
+  r.u16(1);      // pixels per inch
+  r.u16(2);      // height unit: cm
+  return r.toUint8Array();
+}
+
+/**
+ * Export an Aether 2D Scene AST as a genuine multi-layer Adobe Photoshop .psd Blob.
+ * @param {object} scene
+ * @returns {Uint8Array}
+ */
+function exportSceneToPsdBytes(scene) {
+  const width = Math.round(scene.artboard.width);
+  const height = Math.round(scene.artboard.height);
+
+  // 1. Prepare layers bottom-to-top: Background layer + every AST node
+  const layers = [];
+
+  if (scene.artboard.background && scene.artboard.background !== "transparent") {
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.width = width;
+    bgCanvas.height = height;
+    const bgCtx = bgCanvas.getContext("2d");
+    bgCtx.fillStyle = scene.artboard.background;
+    bgCtx.fillRect(0, 0, width, height);
+    const bgRgba = bgCtx.getImageData(0, 0, width, height).data;
+    const bounds = { top: 0, left: 0, bottom: height, right: width };
+    layers.push({
+      name: "Background",
+      bounds,
+      opacity: 255,
+      visible: true,
+      channels: extractLayerChannels(bgRgba, width, bounds),
+    });
+  }
+
+  const sortedNodes = [...scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const node of sortedNodes) {
+    const layerCanvas = renderSingleLayerCanvas(scene, node);
+    const rgba = layerCanvas.getContext("2d").getImageData(0, 0, width, height).data;
+    const bounds = findTightBounds(rgba, width, height);
+    layers.push({
+      name: `${node.id}_${node.name || node.type}`,
+      bounds,
+      opacity: Math.max(0, Math.min(255, Math.round((node.opacity !== undefined ? node.opacity : 1) * 255))),
+      visible: node.visible !== false,
+      channels: extractLayerChannels(rgba, width, bounds),
+    });
+  }
+
+  // 2. Build Layer Info sub-section
+  const layerInfo = new BinWriter(131072);
+  // Negative count indicates first alpha channel in composite represents transparency
+  layerInfo.i16(-layers.length);
+
+  for (const lyr of layers) {
+    layerInfo.i32(lyr.bounds.top);
+    layerInfo.i32(lyr.bounds.left);
+    layerInfo.i32(lyr.bounds.bottom);
+    layerInfo.i32(lyr.bounds.right);
+    layerInfo.u16(lyr.channels.length);
+    for (const ch of lyr.channels) {
+      layerInfo.i16(ch.id);
+      layerInfo.u32(ch.data.length);
+    }
+    layerInfo.ascii("8BIM");
+    layerInfo.ascii("norm");
+    layerInfo.u8(lyr.opacity);
+    layerInfo.u8(0); // clipping: base
+    layerInfo.u8(lyr.visible ? 0 : 2); // bit 1 = invisible
+    layerInfo.u8(0); // filler
+    const extra = buildLayerExtra(lyr.name);
+    layerInfo.u32(extra.length);
+    layerInfo.bytes(extra);
+  }
+
+  // Write channel image data sequentially for all layers
+  for (const lyr of layers) {
+    for (const ch of lyr.channels) {
+      layerInfo.bytes(ch.data);
+    }
+  }
+
+  // Layer info length MUST be rounded up to a multiple of 2
+  if (layerInfo.pos % 2 !== 0) layerInfo.u8(0);
+  const layerInfoBytes = layerInfo.toUint8Array();
+
+  // 3. Build Layer and Mask Information Section
+  const layerMaskSec = new BinWriter(layerInfoBytes.length + 16);
+  layerMaskSec.u32(layerInfoBytes.length);
+  layerMaskSec.bytes(layerInfoBytes);
+  layerMaskSec.u32(0); // Global layer mask info length = 0
+  const layerMaskBytes = layerMaskSec.toUint8Array();
+
+  // 4. Build Merged Composite Image Data (PackBits RLE planar R, G, B, A)
+  const compCanvas = renderCleanCanvas(scene, 1);
+  const compRgba = compCanvas.getContext("2d").getImageData(0, 0, width, height).data;
+  const pxCount = width * height;
+  const planes = [
+    new Uint8Array(pxCount), // R
+    new Uint8Array(pxCount), // G
+    new Uint8Array(pxCount), // B
+    new Uint8Array(pxCount), // A
+  ];
+  for (let i = 0; i < pxCount; i++) {
+    const s = i * 4;
+    planes[0][i] = compRgba[s];
+    planes[1][i] = compRgba[s + 1];
+    planes[2][i] = compRgba[s + 2];
+    planes[3][i] = compRgba[s + 3];
+  }
+
+  const compRowCounts = new Uint16Array(height * 4);
+  const compEncoded = [];
+  let compDataBytes = 0;
+  for (let c = 0; c < 4; c++) {
+    for (let y = 0; y < height; y++) {
+      const row = planes[c].subarray(y * width, (y + 1) * width);
+      const enc = encodePackBitsRow(row);
+      compRowCounts[c * height + y] = enc.length;
+      compEncoded.push(enc);
+      compDataBytes += enc.length;
+    }
+  }
+
+  // 5. Assemble final PSD file
+  const imgResources = buildImageResources();
+  const out = new BinWriter(64 + imgResources.length + layerMaskBytes.length + compDataBytes + height * 8);
+
+  // Header (26 bytes)
+  out.ascii("8BPS");
+  out.u16(1);      // Version 1 (PSD)
+  out.zeros(6);    // Reserved
+  out.u16(4);      // 4 channels (RGBA)
+  out.u32(height);
+  out.u32(width);
+  out.u16(8);      // 8-bit depth
+  out.u16(3);      // RGB Color Mode
+
+  // Color Mode Data
+  out.u32(0);
+
+  // Image Resources
+  out.u32(imgResources.length);
+  out.bytes(imgResources);
+
+  // Layer and Mask Information
+  out.u32(layerMaskBytes.length);
+  out.bytes(layerMaskBytes);
+
+  // Composite Image Data
+  out.u16(1); // PackBits RLE
+  for (let i = 0; i < compRowCounts.length; i++) out.u16(compRowCounts[i]);
+  for (const r of compEncoded) out.bytes(r);
+
+  return out.toUint8Array();
+}
+
+// ===== exporters/ai_pdf.js =====
+/**
+ * Aether Phase 1 · Native Adobe Illustrator (.ai) & Vector (.pdf) Encoder
+ *
+ * Produces PDF 1.4 Illustrator-compatible vector files with:
+ * - True cubic Bézier vector drawing operators (m, l, c, h, f, S, B, rg, RG, w)
+ * - Exact MediaBox / ArtBox dimensions matching the 2D artboard
+ * - Named Illustrator Optional Content Groups (/OCG) per AST layer
+ * - High-resolution transparent XObject fallback for non-ASCII / CJK glyphs
+ */
+
+const KAPPA = 0.5522847498;
+
+function hexToRgb01(hex) {
+  if (!hex || hex === "none") return null;
+  let h = String(hex).trim().replace(/^#/, "");
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (h.length !== 6) return [0, 0, 0];
+  return [
+    parseInt(h.slice(0, 2), 16) / 255,
+    parseInt(h.slice(2, 4), 16) / 255,
+    parseInt(h.slice(4, 6), 16) / 255,
+  ];
+}
+
+function fmt(n) {
+  return Number(n).toFixed(3).replace(/\.?0+$/, "") || "0";
+}
+
+function escapePdfStr(str) {
+  return String(str)
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function isWinAnsiSafe(str) {
+  return /^[\x20-\x7E\u00B7\u00D7]*$/.test(str || "");
+}
+
+function toWinAnsiSafePdfStr(str) {
+  return escapePdfStr(
+    String(str || "")
+      .replace(/\u00B7/g, " - ")
+      .replace(/\u00D7/g, "x")
+  );
+}
+
+function arcToBeziers(cx, cy, r, a0, a1, H) {
+  const cmds = [];
+  const total = a1 - a0;
+  const steps = Math.max(1, Math.ceil(Math.abs(total) / (Math.PI / 2)));
+  const step = total / steps;
+
+  for (let i = 0; i < steps; i++) {
+    const t0 = a0 + i * step;
+    const t1 = t0 + step;
+    const k = (4 / 3) * Math.tan((t1 - t0) / 4);
+    const x0 = cx + r * Math.cos(t0), y0 = cy + r * Math.sin(t0);
+    const x3 = cx + r * Math.cos(t1), y3 = cy + r * Math.sin(t1);
+    const x1 = x0 - k * r * Math.sin(t0), y1 = y0 + k * r * Math.cos(t0);
+    const x2 = x3 + k * r * Math.sin(t1), y2 = y3 - k * r * Math.cos(t1);
+    cmds.push(`${fmt(x1)} ${fmt(H - y1)} ${fmt(x2)} ${fmt(H - y2)} ${fmt(x3)} ${fmt(H - y3)} c`);
+  }
+  return cmds;
+}
+
+function rasterizeTextXObject(node) {
+  const fs = node.fontSize || 32;
+  const scale = 3;
+  const text = node.text || "";
+  const measureCanvas = document.createElement("canvas");
+  const mctx = measureCanvas.getContext("2d");
+  const fw = node.fontWeight || "600";
+  const ff = node.fontFamily || "Helvetica, Arial, sans-serif";
+  mctx.font = `${fw} ${fs * scale}px ${ff}`;
+  const metrics = mctx.measureText(text);
+  const wPx = Math.max(4, Math.ceil(metrics.width + fs * scale * 0.4));
+  const hPx = Math.max(4, Math.ceil(fs * scale * 1.45));
+
+  const c = document.createElement("canvas");
+  c.width = wPx;
+  c.height = hPx;
+  const ctx = c.getContext("2d");
+  ctx.font = `${fw} ${fs * scale}px ${ff}`;
+  ctx.fillStyle = node.fill || "#0A0A0D";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(text, 0, fs * scale * 1.05);
+
+  const rgba = ctx.getImageData(0, 0, wPx, hPx).data;
+  const rgb = new Uint8Array(wPx * hPx * 3);
+  const alpha = new Uint8Array(wPx * hPx);
+  for (let i = 0; i < wPx * hPx; i++) {
+    rgb[i * 3] = rgba[i * 4];
+    rgb[i * 3 + 1] = rgba[i * 4 + 1];
+    rgb[i * 3 + 2] = rgba[i * 4 + 2];
+    alpha[i] = rgba[i * 4 + 3];
+  }
+  return {
+    wPx,
+    hPx,
+    wPt: wPx / scale,
+    hPt: hPx / scale,
+    yOffsetPt: (fs * 1.05),
+    rgb,
+    alpha,
+  };
+}
+
+function buildNodeVectorStream(node, H, xObjects) {
+  const lines = [];
+  const fillRgb = hexToRgb01(node.fill);
+  const strokeRgb = hexToRgb01(node.stroke);
+  const hasFill = !!fillRgb;
+  const hasStroke = !!strokeRgb && (node.strokeWidth || 0) > 0;
+  const paintOp = hasFill && hasStroke ? "B" : hasFill ? "f" : hasStroke ? "S" : "n";
+
+  lines.push("q");
+  if (hasFill) lines.push(`${fmt(fillRgb[0])} ${fmt(fillRgb[1])} ${fmt(fillRgb[2])} rg`);
+  if (hasStroke) {
+    lines.push(`${fmt(strokeRgb[0])} ${fmt(strokeRgb[1])} ${fmt(strokeRgb[2])} RG`);
+    lines.push(`${fmt(node.strokeWidth)} w`);
+  }
+
+  if (node.type === "rect") {
+    const { x, y, w, h } = node;
+    const r = Math.max(0, Math.min(node.r || 0, w / 2, h / 2));
+    if (r <= 0.1) {
+      lines.push(`${fmt(x)} ${fmt(H - y - h)} ${fmt(w)} ${fmt(h)} re ${paintOp}`);
+    } else {
+      const k = r * KAPPA;
+      lines.push(`${fmt(x + r)} ${fmt(H - y)} m`);
+      lines.push(`${fmt(x + w - r)} ${fmt(H - y)} l`);
+      lines.push(`${fmt(x + w - r + k)} ${fmt(H - y)} ${fmt(x + w)} ${fmt(H - (y + r - k))} ${fmt(x + w)} ${fmt(H - (y + r))} c`);
+      lines.push(`${fmt(x + w)} ${fmt(H - (y + h - r))} l`);
+      lines.push(`${fmt(x + w)} ${fmt(H - (y + h - r + k))} ${fmt(x + w - r + k)} ${fmt(H - (y + h))} ${fmt(x + w - r)} ${fmt(H - (y + h))} c`);
+      lines.push(`${fmt(x + r)} ${fmt(H - (y + h))} l`);
+      lines.push(`${fmt(x + r - k)} ${fmt(H - (y + h))} ${fmt(x)} ${fmt(H - (y + h - r + k))} ${fmt(x)} ${fmt(H - (y + h - r))} c`);
+      lines.push(`${fmt(x)} ${fmt(H - (y + r))} l`);
+      lines.push(`${fmt(x)} ${fmt(H - (y + r - k))} ${fmt(x + r - k)} ${fmt(H - y)} ${fmt(x + r)} ${fmt(H - y)} c`);
+      lines.push(`h ${paintOp}`);
+    }
+  } else if (node.type === "circle") {
+    const { cx, cy, r } = node;
+    const k = r * KAPPA;
+    lines.push(`${fmt(cx + r)} ${fmt(H - cy)} m`);
+    lines.push(`${fmt(cx + r)} ${fmt(H - (cy + k))} ${fmt(cx + k)} ${fmt(H - (cy + r))} ${fmt(cx)} ${fmt(H - (cy + r))} c`);
+    lines.push(`${fmt(cx - k)} ${fmt(H - (cy + r))} ${fmt(cx - r)} ${fmt(H - (cy + k))} ${fmt(cx - r)} ${fmt(H - cy)} c`);
+    lines.push(`${fmt(cx - r)} ${fmt(H - (cy - k))} ${fmt(cx - k)} ${fmt(H - (cy - r))} ${fmt(cx)} ${fmt(H - (cy - r))} c`);
+    lines.push(`${fmt(cx + k)} ${fmt(H - (cy - r))} ${fmt(cx + r)} ${fmt(H - (cy - k))} ${fmt(cx + r)} ${fmt(H - cy)} c`);
+    lines.push(`h ${paintOp}`);
+  } else if (node.type === "arc") {
+    const a0 = ((node.startDeg || 0) * Math.PI) / 180;
+    const a1 = ((node.endDeg || 270) * Math.PI) / 180;
+    const R = node.outerR || 120;
+    const r = Math.max(0, node.innerR || 0);
+    const sx = node.cx + R * Math.cos(a0);
+    const sy = node.cy + R * Math.sin(a0);
+    lines.push(`${fmt(sx)} ${fmt(H - sy)} m`);
+    lines.push(...arcToBeziers(node.cx, node.cy, R, a0, a1, H));
+    if (r > 0) {
+      const ix = node.cx + r * Math.cos(a1);
+      const iy = node.cy + r * Math.sin(a1);
+      lines.push(`${fmt(ix)} ${fmt(H - iy)} l`);
+      lines.push(...arcToBeziers(node.cx, node.cy, r, a1, a0, H));
+    } else {
+      lines.push(`${fmt(node.cx)} ${fmt(H - node.cy)} l`);
+    }
+    lines.push(`h ${paintOp}`);
+  } else if (node.type === "polygon" && node.points?.length >= 2) {
+    lines.push(`${fmt(node.points[0][0])} ${fmt(H - node.points[0][1])} m`);
+    for (let i = 1; i < node.points.length; i++) {
+      lines.push(`${fmt(node.points[i][0])} ${fmt(H - node.points[i][1])} l`);
+    }
+    lines.push(`h ${paintOp}`);
+  } else if (node.type === "text" && node.text) {
+    const fs = node.fontSize || 32;
+    if (isWinAnsiSafe(node.text)) {
+      const isBold = String(node.fontWeight || "").includes("7") || String(node.fontWeight || "").includes("8") || node.fontWeight === "bold";
+      const fontKey = isBold ? "/F2" : "/F1";
+      lines.push("BT");
+      lines.push(`${fontKey} ${fmt(fs)} Tf`);
+      lines.push(`${fmt(node.x)} ${fmt(H - node.y)} Td`);
+      lines.push(`(${toWinAnsiSafePdfStr(node.text)}) Tj`);
+      lines.push("ET");
+    } else {
+      const xo = rasterizeTextXObject(node);
+      const name = `Im${xObjects.length + 1}`;
+      xObjects.push({ name, ...xo });
+      const pdfY = H - (node.y - xo.yOffsetPt + xo.hPt);
+      lines.push(`${fmt(xo.wPt)} 0 0 ${fmt(xo.hPt)} ${fmt(node.x)} ${fmt(pdfY)} cm`);
+      lines.push(`/${name} Do`);
+    }
+  }
+
+  lines.push("Q");
+  return lines.join("\n");
+}
+
+/**
+ * Export Scene AST to a spec-compliant PDF 1.4 / Adobe Illustrator (.ai) byte array.
+ * @param {object} scene
+ * @param {"ai"|"pdf"} mode
+ * @returns {Uint8Array}
+ */
+function exportSceneToAiOrPdfBytes(scene, mode = "ai") {
+  const W = scene.artboard.width;
+  const H = scene.artboard.height;
+  const enc = new TextEncoder();
+
+  const objects = [];
+  const addObj = (contentBytes) => {
+    objects.push(contentBytes);
+    return objects.length;
+  };
+  const addStrObj = (str) => addObj(enc.encode(str));
+
+  // Reserve obj 1 (Catalog), 2 (Pages), 3 (Page), 4 (Font Helvetica), 5 (Font Helvetica-Bold), 6 (Info)
+  for (let i = 0; i < 6; i++) objects.push(new Uint8Array(0));
+
+  const ocgEntries = [];
+  const xObjects = [];
+  const streamChunks = [];
+
+  if (scene.artboard.background && scene.artboard.background !== "transparent") {
+    const bgId = addStrObj(`<< /Type /OCG /Name (Background) >>`);
+    const tag = `OC${ocgEntries.length + 1}`;
+    ocgEntries.push({ tag, id: bgId });
+    const rgb = hexToRgb01(scene.artboard.background) || [1, 1, 1];
+    streamChunks.push(`/OC /${tag} BDC\nq\n${fmt(rgb[0])} ${fmt(rgb[1])} ${fmt(rgb[2])} rg\n0 0 ${fmt(W)} ${fmt(H)} re f\nQ\nEMC`);
+  }
+
+  const sortedNodes = [...scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const node of sortedNodes) {
+    if (node.visible === false) continue;
+    const layerTitle = toWinAnsiSafePdfStr(`${node.id}_${node.name || node.type}`);
+    const ocgId = addStrObj(`<< /Type /OCG /Name (${layerTitle}) >>`);
+    const tag = `OC${ocgEntries.length + 1}`;
+    ocgEntries.push({ tag, id: ocgId });
+    const vecCmds = buildNodeVectorStream(node, H, xObjects);
+    streamChunks.push(`/OC /${tag} BDC\n${vecCmds}\nEMC`);
+  }
+
+  // Add XObjects for any CJK text layers
+  const xObjResourceParts = [];
+  for (const xo of xObjects) {
+    const smaskHeader = enc.encode(
+      `<< /Type /XObject /Subtype /Image /Width ${xo.wPx} /Height ${xo.hPx} /ColorSpace /DeviceGray /BitsPerComponent 8 /Length ${xo.alpha.length} >>\nstream\n`
+    );
+    const endStream = enc.encode(`\nendstream`);
+    const smaskBytes = new Uint8Array(smaskHeader.length + xo.alpha.length + endStream.length);
+    smaskBytes.set(smaskHeader, 0);
+    smaskBytes.set(xo.alpha, smaskHeader.length);
+    smaskBytes.set(endStream, smaskHeader.length + xo.alpha.length);
+    const smaskId = addObj(smaskBytes);
+
+    const imgHeader = enc.encode(
+      `<< /Type /XObject /Subtype /Image /Width ${xo.wPx} /Height ${xo.hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${smaskId} 0 R /Length ${xo.rgb.length} >>\nstream\n`
+    );
+    const imgBytes = new Uint8Array(imgHeader.length + xo.rgb.length + endStream.length);
+    imgBytes.set(imgHeader, 0);
+    imgBytes.set(xo.rgb, imgHeader.length);
+    imgBytes.set(endStream, imgHeader.length + xo.rgb.length);
+    const imgId = addObj(imgBytes);
+    xObjResourceParts.push(`/${xo.name} ${imgId} 0 R`);
+  }
+
+  const contentText = streamChunks.join("\n") + "\n";
+  const contentBytes = enc.encode(contentText);
+  const contentId = addStrObj(`<< /Length ${contentBytes.length} >>\nstream\n${contentText}endstream`);
+
+  const ocgRefs = ocgEntries.map((e) => `${e.id} 0 R`).join(" ");
+  const propMap = ocgEntries.map((e) => `/${e.tag} ${e.id} 0 R`).join(" ");
+  const xObjMap = xObjResourceParts.length ? `/XObject << ${xObjResourceParts.join(" ")} >>` : "";
+
+  objects[0] = enc.encode(
+    `<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [${ocgRefs}] /D << /Order [${ocgRefs}] /ON [${ocgRefs}] >> >> >>`
+  );
+  objects[1] = enc.encode(`<< /Type /Pages /Kids [3 0 R] /Count 1 >>`);
+  objects[2] = enc.encode(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(W)} ${fmt(H)}] /ArtBox [0 0 ${fmt(W)} ${fmt(H)}] /Contents ${contentId} 0 R /Resources << /Font << /F1 4 0 R /F2 5 0 R >> /Properties << ${propMap} >> ${xObjMap} >> >>`
+  );
+  objects[3] = enc.encode(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>`);
+  objects[4] = enc.encode(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>`);
+  const creator = mode === "ai" ? "Adobe Illustrator Compatible (Aether Phase 1 Vector Engine)" : "Aether Phase 1 Vector Engine";
+  objects[5] = enc.encode(
+    `<< /Title (${toWinAnsiSafePdfStr(scene.name || "Aether Design")}) /Creator (${creator}) /Producer (Aether Native Vector Exporter v1.0) >>`
+  );
+
+  // Assemble exact byte-offset PDF
+  const parts = [];
+  let offset = 0;
+  const pushBytes = (b) => { parts.push(b); offset += b.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const offsets = [0];
+  for (let i = 0; i < objects.length; i++) {
+    offsets.push(offset);
+    pushStr(`${i + 1} 0 obj\n`);
+    pushBytes(objects[i]);
+    pushStr(`\nendobj\n`);
+  }
+
+  const xrefOffset = offset;
+  pushStr(`xref\n0 ${objects.length + 1}\n`);
+  pushStr(`0000000000 65535 f \n`);
+  for (let i = 1; i < offsets.length; i++) {
+    pushStr(String(offsets[i]).padStart(10, "0") + " 00000 n \n");
+  }
+  pushStr(`trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+
+  const finalBytes = new Uint8Array(offset);
+  let cursor = 0;
+  for (const p of parts) {
+    finalBytes.set(p, cursor);
+    cursor += p.length;
+  }
+  return finalBytes;
+}
+
+// ===== exporters/standard.js =====
+/**
+ * Aether Phase 1 · Standard Format Exporters (SVG, PNG 2x, WebP, FIG JSON, OMD)
+ * Plus unified download helper for all native export formats.
+ */
+
+function escXml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function arcToSvgPath(node) {
+  const a0 = ((node.startDeg || 0) * Math.PI) / 180;
+  const a1 = ((node.endDeg || 270) * Math.PI) / 180;
+  const largeArc = Math.abs(a1 - a0) > Math.PI ? 1 : 0;
+  const R = node.outerR || 120;
+  const r = Math.max(0, node.innerR || 0);
+  const ox0 = node.cx + R * Math.cos(a0), oy0 = node.cy + R * Math.sin(a0);
+  const ox1 = node.cx + R * Math.cos(a1), oy1 = node.cy + R * Math.sin(a1);
+  if (r > 0) {
+    const ix1 = node.cx + r * Math.cos(a1), iy1 = node.cy + r * Math.sin(a1);
+    const ix0 = node.cx + r * Math.cos(a0), iy0 = node.cy + r * Math.sin(a0);
+    return `M ${ox0.toFixed(2)} ${oy0.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${ox1.toFixed(2)} ${oy1.toFixed(2)} L ${ix1.toFixed(2)} ${iy1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${ix0.toFixed(2)} ${iy0.toFixed(2)} Z`;
+  }
+  return `M ${ox0.toFixed(2)} ${oy0.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${ox1.toFixed(2)} ${oy1.toFixed(2)} L ${node.cx} ${node.cy} Z`;
+}
+
+/** Export Scene AST to clean layered W3C SVG string */
+function exportSceneToSvg(scene) {
+  const { width, height, background } = scene.artboard;
+  const lines = [
+    `<?xml version="1.0" encoding="UTF-8"?>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+    `  <title>${escXml(scene.name || "Aether Design")}</title>`,
+  ];
+
+  if (background && background !== "transparent") {
+    lines.push(`  <g id="Background" data-name="Background">`);
+    lines.push(`    <rect x="0" y="0" width="${width}" height="${height}" fill="${escXml(background)}" />`);
+    lines.push(`  </g>`);
+  }
+
+  const sorted = [...scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const n of sorted) {
+    if (n.visible === false) continue;
+    const fill = escXml(n.fill || "none");
+    const stroke = n.stroke && n.stroke !== "none" ? ` stroke="${escXml(n.stroke)}" stroke-width="${n.strokeWidth || 1}"` : "";
+    const opacity = n.opacity !== undefined && n.opacity < 1 ? ` opacity="${n.opacity}"` : "";
+    lines.push(`  <g id="${escXml(n.id)}" data-name="${escXml(n.name || n.type)}"${opacity}>`);
+
+    if (n.type === "rect") {
+      const rx = n.r ? ` rx="${n.r}" ry="${n.r}"` : "";
+      lines.push(`    <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"${rx} fill="${fill}"${stroke} />`);
+    } else if (n.type === "circle") {
+      lines.push(`    <circle cx="${n.cx}" cy="${n.cy}" r="${n.r}" fill="${fill}"${stroke} />`);
+    } else if (n.type === "arc") {
+      lines.push(`    <path d="${arcToSvgPath(n)}" fill="${fill}"${stroke} />`);
+    } else if (n.type === "polygon" && n.points?.length) {
+      const pts = n.points.map((p) => `${p[0]},${p[1]}`).join(" ");
+      lines.push(`    <polygon points="${pts}" fill="${fill}"${stroke} />`);
+    } else if (n.type === "text") {
+      lines.push(
+        `    <text x="${n.x}" y="${n.y}" font-size="${n.fontSize || 32}" font-weight="${escXml(n.fontWeight || "600")}" font-family="${escXml(n.fontFamily || "Helvetica, Arial, sans-serif")}" fill="${fill}">${escXml(n.text || "")}</text>`
+      );
+    }
+    lines.push(`  </g>`);
+  }
+
+  lines.push(`</svg>`);
+  return lines.join("\n");
+}
+
+function exportSceneToPngBlob(scene, scale = 2) {
+  return new Promise((resolve) => {
+    const canvas = renderCleanCanvas(scene, scale);
+    canvas.toBlob((blob) => resolve(blob), "image/png");
+  });
+}
+
+function exportSceneToWebpBlob(scene, scale = 2) {
+  return new Promise((resolve) => {
+    const canvas = renderCleanCanvas(scene, scale);
+    canvas.toBlob((blob) => resolve(blob), "image/webp", 0.92);
+  });
+}
+
+function exportSceneToFigmaJson(scene) {
+  return JSON.stringify(
+    {
+      schemaVersion: "aether.fig.bridge.v1",
+      document: {
+        id: "0:0",
+        name: scene.name || "Aether Document",
+        type: "DOCUMENT",
+        children: [
+          {
+            id: "1:1",
+            name: "Artboard",
+            type: "FRAME",
+            width: scene.artboard.width,
+            height: scene.artboard.height,
+            backgroundColor: scene.artboard.background,
+            children: scene.nodes.map((n, idx) => ({
+              id: `2:${idx + 1}`,
+              name: `${n.id}_${n.name || n.type}`,
+              type: n.type === "text" ? "TEXT" : n.type === "circle" ? "ELLIPSE" : n.type === "rect" ? "RECTANGLE" : "VECTOR",
+              aetherNode: n,
+            })),
+          },
+        ],
+      },
+    },
+    null,
+    2
+  );
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 500);
+}
+
+// ===== app.js =====
+/**
+ * Aether Phase 1 · Pure AI-Native 2D Viewport + Native MCP (JSON-RPC 2.0) Controller
+ * White-ground Swiss-modernist machine-vision UI with zero human overlay.
+ */
+
+
+
+
+const OPCODE_DEFS = [
+  { code: "00:VEC", tag: "2D" },
+  { code: "01:BEZ", tag: "2D" },
+  { code: "02:REC", tag: "SHP" },
+  { code: "03:BLN", tag: "OPS" },
+  { code: "04:MSK", tag: "LAY" },
+  { code: "05:CLR", tag: "RGB" },
+  { code: "06:Z+",  tag: "ORD" },
+  { code: "07:TRN", tag: "MTX" },
+  { code: "08:GRD", tag: "LAY" },
+  { code: "09:MIR", tag: "SYM" },
+  { code: "0A:SNP", tag: "ALN" },
+  { code: "0B:EXP", tag: "OUT" },
+  { code: "0C:ROT", tag: "ANG" },
+  { code: "0D:SCL", tag: "DIM" },
+  { code: "0E:MRG", tag: "AST" },
+  { code: "0F:UND", tag: "DAG" },
+];
+
+const MCP_TOOL_UI = [
+  { short: "scene_ast", full: "aether_scene_ast", desc: "读取完整 2D Scene AST 与 AST_CRC" },
+  { short: "exec_op",   full: "aether_exec_op",   desc: "执行扁平操作码（例如 0A:SNP 栅格对齐）" },
+  { short: "add_node",  full: "aether_add_node",  desc: "通过 MCP 向画板新增矢量节点" },
+  { short: "edit_node", full: "aether_edit_node", desc: "通过 MCP 修改选中节点的位姿或颜色" },
+  { short: "del_node",  full: "aether_del_node",  desc: "通过 MCP 删除当前选中的节点" },
+  { short: "export",    full: "aether_export",    desc: "通过 MCP 触发原生文件导出（SVG/PSD/AI）" },
+  { short: "demo_run",  full: "aether_demo_run",  desc: "通过 MCP 切换内置瑞士极简演示场景" },
+  { short: "history",   full: "aether_history",   desc: "通过 MCP 执行 Undo/Redo/Snapshot" },
+];
+
+const SOM_PALETTE = ["#0047FF", "#FF3B00", "#0A0A0D", "#059669", "#7C3AED", "#D97706"];
+const PRESET_ORDER = ["swiss_poster", "brand_logo", "ui_wireframe"];
+
+const engine = new VectorEngine();
+let activeOpcode = "00:VEC";
+let presetIdx = 0;
+let rpcCounter = 1;
+let lastEventSeq = 0;
+let serverOnline = false;
+const REMOTE_MCP_OVERRIDE = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get("mcp") || "";
+  } catch (_) {
+    return "";
+  }
+})();
+const CAN_TRY_LOCAL_MCP =
+  Boolean(REMOTE_MCP_OVERRIDE) ||
+  (window.location.protocol.startsWith("http") &&
+    (window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "[::1]"));
+const MCP_BASE_URL = REMOTE_MCP_OVERRIDE ? REMOTE_MCP_OVERRIDE.replace(/\/mcp\/?$/, "") : "";
+
+window.__AETHER__ = {
+  engine,
+  callMcpTool: (name, args) => invokeMcpTool(name, args),
+  exportPsd: () => exportSceneToPsdBytes(engine.scene),
+  exportAi: () => exportSceneToAiOrPdfBytes(engine.scene, "ai"),
+  exportPdf: () => exportSceneToAiOrPdfBytes(engine.scene, "pdf"),
+  exportSvg: () => exportSceneToSvg(engine.scene),
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function setMcpLog(cmdLine, resLine) {
+  const box = document.getElementById("mcp-log");
+  box.innerHTML =
+    `<div class="mcp-log-line">&gt; ${escapeHtml(cmdLine)}</div>` +
+    `<div class="mcp-log-line ok">&rarr; ${escapeHtml(resLine)}</div>`;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function showMcpBanner(text) {
+  const b = document.getElementById("mcp-exec-banner");
+  const l = document.getElementById("mcp-exec-label");
+  l.textContent = text;
+  b.classList.remove("hidden");
+}
+
+function hideMcpBanner() {
+  document.getElementById("mcp-exec-banner").classList.add("hidden");
+}
+
+/* =========================================================
+   STATIC FIDUCIALS, BARCODE, OPCODES & MCP TOOL BUTTONS
+   ========================================================= */
+function initAprilTags() {
+  const patterns = {
+    "at-tl": ["11111111","10000001","10110101","10101001","10011101","10110001","10000101","11111111"],
+    "at-tr": ["11111111","10000001","10011001","10100101","10110101","10001101","10100001","11111111"],
+    "at-bl": ["11111111","10000001","10101101","10010001","10111001","10010101","10001001","11111111"],
+    "at-br": ["11111111","10000001","10010101","10111001","10001101","10100101","10110001","11111111"],
+  };
+  for (const [id, rows] of Object.entries(patterns)) {
+    const svg = document.getElementById(id);
+    svg.innerHTML = "";
+    rows.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (ch === "1") {
+          const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          r.setAttribute("x", x);
+          r.setAttribute("y", y);
+          r.setAttribute("width", 1);
+          r.setAttribute("height", 1);
+          r.setAttribute("fill", "#000000");
+          svg.appendChild(r);
+        }
+      });
+    });
+  }
+}
+
+function renderBarcode(seedVal) {
+  const barcode = document.getElementById("rgb-barcode");
+  barcode.innerHTML = "";
+  const colors = ["#0047FF","#FF3B00","#0A0A0D","#059669","#7C3AED","#06B6D4","#FFFFFF","#D97706","#0A0A0D","#FFFFFF"];
+  let h = (seedVal * 2654435761) >>> 0;
+  for (let i = 0; i < 44; i++) {
+    h = (h * 1664525 + 1013904223 + i * 97) >>> 0;
+    const s = document.createElement("span");
+    s.style.background = colors[(h >>> 12) % colors.length];
+    barcode.appendChild(s);
+  }
+}
+
+function renderOpcodeDeck() {
+  const grid = document.getElementById("opcode-grid");
+  grid.innerHTML = "";
+  for (const op of OPCODE_DEFS) {
+    const btn = document.createElement("button");
+    btn.className = "op-btn" + (op.code === activeOpcode ? " active" : "");
+    btn.dataset.code = op.code;
+    btn.innerHTML = `<span class="op-code">${op.code}</span><span class="op-tag">${op.tag}</span>`;
+    btn.addEventListener("click", () => handleOpcodeClick(op.code));
+    grid.appendChild(btn);
+  }
+}
+
+function renderMcpToolsGrid() {
+  const grid = document.getElementById("mcp-tools-grid");
+  grid.innerHTML = "";
+  for (const tool of MCP_TOOL_UI) {
+    const btn = document.createElement("button");
+    btn.className = "mcp-tool-btn";
+    btn.dataset.tool = tool.full;
+    btn.title = `${tool.full}: ${tool.desc}`;
+    btn.textContent = tool.short;
+    btn.addEventListener("click", () => handleMcpButtonClick(tool.full, btn));
+    grid.appendChild(btn);
+  }
+}
+
+function flashMcpButton(fullToolName) {
+  const btn = document.querySelector(`.mcp-tool-btn[data-tool="${fullToolName}"]`);
+  if (!btn) return;
+  btn.classList.add("flash");
+  setTimeout(() => btn.classList.remove("flash"), 450);
+}
+
+/* =========================================================
+   WHITE-GROUND 2D SET-OF-MARK VIEWPORT & 2D RGB STATE MATRIX
+   ========================================================= */
+let viewportTransform = { ox: 0, oy: 0, scale: 1 };
+
+function renderViewportCanvas() {
+  const wrap = document.getElementById("vp-canvas-wrap");
+  const canvas = document.getElementById("z0-canvas");
+  const rect = wrap.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = Math.max(300, Math.floor(rect.width));
+  const H = Math.max(220, Math.floor(rect.height));
+
+  if (canvas.width !== Math.floor(W * dpr) || canvas.height !== Math.floor(H * dpr)) {
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+  }
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Pure crisp white background with light engineering grid
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, W, H);
+
+  const isCompact = W < 540;
+  const ruler = isCompact ? 20 : 26;
+  ctx.strokeStyle = "#E8EDF3";
+  ctx.lineWidth = 1;
+  for (let x = ruler; x < W; x += 24) {
+    ctx.beginPath(); ctx.moveTo(x + 0.5, ruler); ctx.lineTo(x + 0.5, H); ctx.stroke();
+  }
+  for (let y = ruler; y < H; y += 24) {
+    ctx.beginPath(); ctx.moveTo(ruler, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+  }
+
+  // Hex Coordinate Rulers (Top & Left)
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(0, 0, W, ruler);
+  ctx.fillRect(0, 0, ruler, H);
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.beginPath();
+  ctx.moveTo(0, ruler + 0.5); ctx.lineTo(W, ruler + 0.5);
+  ctx.moveTo(ruler + 0.5, 0); ctx.lineTo(ruler + 0.5, H);
+  ctx.stroke();
+
+  ctx.fillStyle = "#475569";
+  ctx.font = isCompact ? "700 8px 'SF Mono', Menlo, monospace" : "700 9.5px 'SF Mono', Menlo, monospace";
+  ctx.textBaseline = "middle";
+  const hexCols = isCompact ? 9 : 16;
+  for (let i = 0; i < hexCols; i++) {
+    const x = ruler + ((W - ruler - 14) / (hexCols - 1)) * i;
+    const lbl = (i * 16).toString(16).toUpperCase().padStart(2, "0");
+    ctx.fillText(lbl, Math.min(x, W - 16), ruler / 2);
+  }
+  const hexRows = isCompact ? 7 : 11;
+  for (let i = 0; i < hexRows; i++) {
+    const y = ruler + 12 + ((H - ruler - 24) / (hexRows - 1)) * i;
+    const lbl = (i * 16).toString(16).toUpperCase().padStart(2, "0");
+    ctx.fillText(lbl, isCompact ? 3 : 5, y);
+  }
+
+  // Fit artboard cleanly inside white viewport
+  const ab = engine.scene.artboard;
+  const pad = isCompact ? 10 : 26;
+  const availW = Math.max(120, W - ruler - pad * 2);
+  const availH = Math.max(120, H - ruler - pad * 2);
+  const scale = Math.min(availW / ab.width, availH / ab.height);
+  const drawW = ab.width * scale;
+  const drawH = ab.height * scale;
+  const ox = Math.round(ruler + (W - ruler - drawW) / 2);
+  const oy = Math.round(ruler + (H - ruler - drawH) / 2);
+  viewportTransform = { ox, oy, scale };
+
+  // Artboard crisp sheet + frame
+  ctx.save();
+  ctx.fillStyle = ab.background || "#FFFFFF";
+  ctx.fillRect(ox, oy, drawW, drawH);
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 1.25;
+  ctx.strokeRect(ox - 0.5, oy - 0.5, drawW + 1, drawH + 1);
+
+  // Clip & render 2D AST nodes
+  ctx.beginPath();
+  ctx.rect(ox, oy, drawW, drawH);
+  ctx.clip();
+
+  ctx.translate(ox, oy);
+  ctx.scale(scale, scale);
+
+  const sorted = [...engine.scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const node of sorted) {
+    drawNodeOnCtx(ctx, node);
+  }
+  ctx.restore();
+
+  // High-contrast Set-of-Mark Bounding Boxes & Badges
+  sorted.forEach((node, idx) => {
+    if (node.visible === false) return;
+    const b = getNodeBounds(node);
+    const sx = ox + b.x * scale;
+    const sy = oy + b.y * scale;
+    const sw = b.w * scale;
+    const sh = b.h * scale;
+    const isSel = engine.selectedIds.includes(node.id);
+    const col = SOM_PALETTE[idx % SOM_PALETTE.length];
+
+    if (isSel || idx < 4) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isSel ? 1.75 : 1.1;
+      ctx.setLineDash(isSel ? [5, 3] : [3, 3]);
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.setLineDash([]);
+
+      // Solid high-contrast SoM Tag Pill
+      const tagText = `[${node.som || node.id}]`;
+      ctx.font = "700 10px 'SF Mono', Menlo, monospace";
+      const tw = ctx.measureText(tagText).width + 10;
+      const th = 16;
+      const tx = Math.max(ruler + 2, sx);
+      const ty = Math.max(ruler + 2, sy - th - 2);
+      ctx.fillStyle = col;
+      ctx.fillRect(tx, ty, tw, th);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textBaseline = "middle";
+      ctx.fillText(tagText, tx + 5, ty + th / 2 + 0.5);
+
+      // Corner Anchor Squares + Coordinate Pill for primary selected node
+      if (isSel) {
+        const pts = [[sx, sy], [sx + sw, sy], [sx, sy + sh], [sx + sw, sy + sh]];
+        for (const [px, py] of pts) {
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(px - 3, py - 3, 6, 6);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(px - 3, py - 3, 6, 6);
+        }
+        if (node.id === engine.selectedIds[0]) {
+          const coordText = `[${Math.round(b.x)},${Math.round(b.y)}]`;
+          const cw = ctx.measureText(coordText).width + 10;
+          const cx = Math.min(W - cw - 6, sx + sw / 2 - cw / 2);
+          const cy = Math.min(H - 22, sy + sh / 2 - 8);
+          ctx.fillStyle = "#0A0A0D";
+          ctx.fillRect(cx, cy, cw, 16);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(coordText, cx + 5, cy + 8.5);
+        }
+      }
+      ctx.restore();
+    }
+  });
+}
+
+function renderRgbQrMatrix(crcStr) {
+  const c = document.getElementById("rgb-qr");
+  const ctx = c.getContext("2d");
+  const cells = 15;
+  const size = c.width;
+  const cell = size / cells;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, size, size);
+
+  let seed = parseInt(crcStr.replace(/^0x/, ""), 16) || 0x4F2A9C;
+  const palette = ["#0047FF", "#FF3B00", "#059669", "#7C3AED", "#0A0A0D", "#D97706"];
+
+  const drawFinder = (gx, gy, col) => {
+    ctx.fillStyle = "#0A0A0D";
+    ctx.fillRect(gx * cell, gy * cell, 4 * cell, 4 * cell);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect((gx + 0.8) * cell, (gy + 0.8) * cell, 2.4 * cell, 2.4 * cell);
+    ctx.fillStyle = col;
+    ctx.fillRect((gx + 1.35) * cell, (gy + 1.35) * cell, 1.3 * cell, 1.3 * cell);
+  };
+
+  for (let y = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++) {
+      const inTL = x < 5 && y < 5;
+      const inTR = x >= cells - 5 && y < 5;
+      const inBL = x < 5 && y >= cells - 5;
+      if (inTL || inTR || inBL) continue;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      if ((seed & 3) === 0) continue;
+      ctx.fillStyle = palette[(seed >>> 8) % palette.length];
+      ctx.fillRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1);
+    }
+  }
+
+  drawFinder(0, 0, "#0047FF");
+  drawFinder(cells - 4, 0, "#FF3B00");
+  drawFinder(0, cells - 4, "#059669");
+}
+
+function renderAstList() {
+  const list = document.getElementById("ast-list");
+  list.innerHTML = "";
+  const sorted = [...engine.scene.nodes].sort((a, b) => (a.z || 0) - (b.z || 0));
+  for (const node of sorted) {
+    const b = getNodeBounds(node);
+    const isSel = engine.selectedIds.includes(node.id);
+    const row = document.createElement("div");
+    row.className = "ast-row" + (isSel ? " selected" : "");
+    const swatchColor = node.fill && node.fill !== "none" ? node.fill : (node.stroke || "#FFFFFF");
+    row.innerHTML = `
+      <span class="ast-id">${node.id}</span>
+      <span class="ast-swatch" style="background:${swatchColor}"></span>
+      <span class="ast-name">${escapeHtml(node.name || node.type)}</span>
+      <span class="ast-dims">${Math.round(b.w)}×${Math.round(b.h)}</span>
+      <span class="ast-z">Z${node.z || 1}</span>
+    `;
+    row.addEventListener("click", (e) => engine.selectNode(node.id, e.shiftKey));
+    list.appendChild(row);
+  }
+}
+
+function renderAll() {
+  const crc = engine.getAstCrc();
+  const ab = engine.scene.artboard;
+  document.getElementById("prj-name").textContent = `PRJ:${engine.scene.name || "aether_poster_v1"}.omd`;
+  document.getElementById("hud-frame").textContent = engine.getFrameHex();
+  const selTags = engine.getSelectedNodes().map((n) => n.som || n.id);
+  document.getElementById("hud-sel").textContent = selTags.length ? `[${selTags.join(",")}]` : "[NONE]";
+  document.getElementById("hud-op").textContent = engine.lastOp;
+  document.getElementById("hud-nodes").textContent = String(engine.scene.nodes.length).padStart(2, "0");
+  document.getElementById("stepper-dim").textContent = `${ab.width} × ${ab.height} px`;
+  document.getElementById("vp-meta").textContent = `ARTBOARD:${ab.width}×${ab.height} · SOM:ON · WHITE_GROUND`;
+  document.getElementById("qr-crc").textContent = crc;
+  const mobCrc = document.getElementById("mobile-crc-pill");
+  if (mobCrc) mobCrc.textContent = `CRC:${crc}`;
+
+  renderBarcode(engine.frameCounter);
+  renderAstList();
+  renderViewportCanvas();
+  renderRgbQrMatrix(crc);
+  syncSceneToServer();
+}
+
+/* =========================================================
+   OPCODE & PRECISION STEPPER HANDLERS
+   ========================================================= */
+function handleOpcodeClick(code) {
+  activeOpcode = code;
+  renderOpcodeDeck();
+
+  if (code === "02:REC") {
+    const x = 140 + (engine.scene.nodes.length * 42) % 680;
+    const y = 140 + (engine.scene.nodes.length * 36) % 440;
+    engine.applyAction({
+      opcode: "ADD_NODE",
+      params: { type: "rect", name: "Vector_Block", x, y, w: 180, h: 120, r: 0, fill: "#0047FF", stroke: "#0A0A0D", strokeWidth: 2 },
+    });
+    showToast("执行 02:REC -> 已新增矩形矢量节点");
+  } else if (code === "00:VEC") {
+    const cx = 320 + (engine.scene.nodes.length * 64) % 560;
+    const cy = 240 + (engine.scene.nodes.length * 48) % 360;
+    engine.applyAction({
+      opcode: "ADD_NODE",
+      params: { type: "circle", name: "Vector_Circle", cx, cy, r: 68, fill: "#FF3B00" },
+    });
+    showToast("执行 00:VEC -> 已新增圆形矢量节点");
+  } else if (code === "05:CLR") {
+    const palette = ["#0047FF", "#FF3B00", "#0A0A0D", "#059669", "#7C3AED"];
+    const nextColor = palette[engine.frameCounter % palette.length];
+    engine.applyAction({ opcode: "05:CLR", params: { fill: nextColor } });
+    showToast(`执行 05:CLR -> 填充色更新为 ${nextColor}`);
+  } else if (code === "06:Z+") {
+    engine.applyAction({ opcode: "06:Z+" });
+    showToast("执行 06:Z+ -> 选中节点已置顶");
+  } else if (code === "07:TRN") {
+    engine.applyAction({ opcode: "07:TRN", params: { dx: 16, dy: 0 } });
+    showToast("执行 07:TRN -> X +16px");
+  } else if (code === "09:MIR") {
+    engine.applyAction({ opcode: "09:MIR" });
+    showToast("执行 09:MIR -> 水平镜像完成");
+  } else if (code === "0A:SNP") {
+    engine.applyAction({ opcode: "0A:SNP" });
+    showToast("执行 0A:SNP -> 全部节点对齐 16px 栅格");
+  } else if (code === "0C:ROT") {
+    engine.applyAction({ opcode: "0C:ROT", params: { dRot: 15 } });
+    showToast("执行 0C:ROT -> 顺时针旋转 +15°");
+  } else if (code === "0D:SCL") {
+    engine.applyAction({ opcode: "0D:SCL", params: { scale: 1.08 } });
+    showToast("执行 0D:SCL -> 等比缩放 ×1.08");
+  } else if (code === "0B:EXP") {
+    runExport("psd");
+  } else if (code === "0F:UND") {
+    if (!engine.undo()) showToast("已位于历史 DAG 起点");
+  } else {
+    engine.lastOp = `${code}->ARMED`;
+    engine.emit();
+    showToast(`操作码 ${code} 已就绪`);
+  }
+}
+
+function handleStep(delta) {
+  if (!engine.selectedIds.length) {
+    showToast("请先在画布或 AST 列表选中至少一个节点");
+    return;
+  }
+  if (activeOpcode === "0C:ROT") {
+    engine.applyAction({ opcode: "0C:ROT", params: { dRot: delta } });
+  } else if (activeOpcode === "0D:SCL") {
+    engine.applyAction({ opcode: "0D:SCL", params: { scale: delta > 0 ? 1 + delta * 0.01 : Math.max(0.5, 1 + delta * 0.01) } });
+  } else {
+    engine.applyAction({ opcode: "07:TRN", params: { dx: delta, dy: 0 } });
+  }
+}
+
+/* =========================================================
+   MCP (MODEL CONTEXT PROTOCOL · JSON-RPC 2.0) CLIENT & BRIDGE
+   ========================================================= */
+function applyMcpToolLocally(name, args = {}) {
+  switch (name) {
+    case "aether_scene_ast":
+      return {
+        status: "ACK",
+        astCrc: engine.getAstCrc(),
+        artboard: engine.scene.artboard,
+        nodeCount: engine.scene.nodes.length,
+        nodes: engine.scene.nodes,
+      };
+    case "aether_exec_op": {
+      const op = args.opcode || "0A:SNP";
+      if (op === "0F:UND") {
+        engine.undo();
+        return { status: "ACK", opcode: op, astCrc: engine.getAstCrc() };
+      }
+      const res = engine.applyAction({ opcode: op, targetIds: args.targetIds, params: args.params || {} });
+      return { status: res.ok ? "ACK" : "ERR", opcode: op, astCrc: engine.getAstCrc() };
+    }
+    case "aether_add_node": {
+      const res = engine.applyAction({ opcode: "ADD_NODE", params: args });
+      return { status: "ACK", nodeId: res.node?.id, astCrc: engine.getAstCrc() };
+    }
+    case "aether_edit_node": {
+      const res = engine.applyAction({ opcode: "UPDATE_NODE", targetIds: args.targetIds, params: args });
+      return { status: "ACK", updated: res.updated, astCrc: engine.getAstCrc() };
+    }
+    case "aether_del_node": {
+      const res = engine.applyAction({ opcode: "DELETE_NODE", targetIds: args.targetIds });
+      return { status: "ACK", deleted: res.deleted, astCrc: engine.getAstCrc() };
+    }
+    case "aether_export": {
+      const fmt = args.format || "svg";
+      runExport(fmt);
+      return { status: "ACK", format: fmt, astCrc: engine.getAstCrc() };
+    }
+    case "aether_demo_run": {
+      const preset = args.preset || PRESET_ORDER[presetIdx % PRESET_ORDER.length];
+      engine.loadPreset(preset);
+      return { status: "ACK", preset, nodeCount: engine.scene.nodes.length, astCrc: engine.getAstCrc() };
+    }
+    case "aether_history": {
+      const act = args.action || "snapshot";
+      if (act === "undo") engine.undo();
+      else if (act === "redo") engine.redo();
+      else engine.snapshot();
+      return { status: "ACK", action: act, astCrc: engine.getAstCrc() };
+    }
+    default:
+      return { status: "ERR", error: `Unknown tool: ${name}` };
+  }
+}
+
+async function invokeMcpTool(name, args = {}, fromExternal = false) {
+  const t0 = performance.now();
+  flashMcpButton(name);
+
+  let serverAck = null;
+  if (!fromExternal && serverOnline && CAN_TRY_LOCAL_MCP) {
+    try {
+      const resp = await fetch(`${MCP_BASE_URL}/mcp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Aether-Source": "ui",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: rpcCounter++,
+          method: "tools/call",
+          params: { name, arguments: args },
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        serverAck = data?.result?.structuredContent || null;
+        serverOnline = true;
+      }
+    } catch (_) {
+      serverOnline = false;
+    }
+  }
+
+  const localRes = applyMcpToolLocally(name, args);
+  const ms = Math.max(1, Math.round(performance.now() - t0));
+  const crc = engine.getAstCrc();
+  setMcpLog(
+    `tools/call: ${name}`,
+    `ACK (${ms}ms) · CRC:${crc}`
+  );
+  return serverAck || localRes;
+}
+
+function handleMcpButtonClick(fullName, btn) {
+  btn.classList.add("flash");
+  setTimeout(() => btn.classList.remove("flash"), 400);
+
+  switch (fullName) {
+    case "aether_scene_ast":
+      invokeMcpTool("aether_scene_ast", { includeNodes: true }).then((r) => {
+        showToast(`MCP scene_ast -> ${engine.scene.nodes.length} 个节点 · ${engine.getAstCrc()}`);
+      });
+      break;
+    case "aether_exec_op":
+      invokeMcpTool("aether_exec_op", { opcode: "0A:SNP" }).then(() => {
+        showToast("MCP exec_op(0A:SNP) -> 全部节点对齐 16px 栅格");
+      });
+      break;
+    case "aether_add_node": {
+      const idx = engine.scene.nodes.length;
+      invokeMcpTool("aether_add_node", {
+        type: idx % 2 === 0 ? "rect" : "circle",
+        name: `MCP_Node_${String(idx + 1).padStart(2, "0")}`,
+        x: 160 + (idx * 52) % 720,
+        y: 160 + (idx * 44) % 440,
+        w: 164,
+        h: 112,
+        cx: 260 + (idx * 74) % 660,
+        cy: 220 + (idx * 52) % 380,
+        r: 64,
+        fill: idx % 2 === 0 ? "#0047FF" : "#FF3B00",
+      }).then(() => showToast("MCP add_node -> 已新增矢量图层"));
+      break;
+    }
+    case "aether_edit_node":
+      invokeMcpTool("aether_edit_node", {
+        targetIds: engine.selectedIds,
+        dx: 16,
+        dy: -8,
+      }).then(() => showToast("MCP edit_node -> 选中节点位移 (+16, -8)"));
+      break;
+    case "aether_del_node":
+      invokeMcpTool("aether_del_node", { targetIds: engine.selectedIds }).then(() => {
+        showToast("MCP del_node -> 已移除选中节点");
+      });
+      break;
+    case "aether_export":
+      invokeMcpTool("aether_export", { format: "svg" });
+      break;
+    case "aether_demo_run": {
+      presetIdx = (presetIdx + 1) % PRESET_ORDER.length;
+      const preset = PRESET_ORDER[presetIdx];
+      invokeMcpTool("aether_demo_run", { preset }).then(() => {
+        showToast(`MCP demo_run -> 已载入演示场景 ${preset}`);
+      });
+      break;
+    }
+    case "aether_history":
+      invokeMcpTool("aether_history", { action: "snapshot" }).then(() => {
+        showToast("MCP history -> 已保存非破坏性 DAG 快照");
+      });
+      break;
+  }
+}
+
+async function runMcpDemoSequence() {
+  showMcpBanner("MCP tools/call · 正在执行 3 步演示流...");
+  try {
+    presetIdx = (presetIdx + 1) % PRESET_ORDER.length;
+    const preset = PRESET_ORDER[presetIdx];
+    await invokeMcpTool("aether_demo_run", { preset });
+    await sleep(340);
+
+    await invokeMcpTool("aether_add_node", {
+      type: "rect",
+      name: "MCP_Accent_Bar",
+      x: 780,
+      y: 364,
+      w: 268,
+      h: 22,
+      r: 0,
+      fill: "#059669",
+    });
+    await sleep(340);
+
+    await invokeMcpTool("aether_exec_op", { opcode: "0A:SNP" });
+    showToast(`MCP 演示流完成：${preset} + 节点注入 + 16px 栅格对齐`);
+  } finally {
+    setTimeout(hideMcpBanner, 300);
+  }
+}
+
+function copyMcpConfig() {
+  const endpoint = window.location.protocol.startsWith("http")
+    ? `${window.location.origin}/mcp`
+    : "http://127.0.0.1:8765/mcp";
+  const cfg = JSON.stringify(
+    {
+      mcpServers: {
+        "aether-2d": {
+          transport: "streamable-http",
+          url: endpoint,
+        },
+      },
+    },
+    null,
+    2
+  );
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cfg).then(
+      () => {
+        setMcpLog("copy: mcpServers config", `COPIED (${endpoint})`);
+        showToast("已复制标准 MCP 客户端配置 JSON 到剪贴板");
+      },
+      () => showToast(`MCP 端点: ${endpoint}`)
+    );
+  } else {
+    setMcpLog("copy: mcpServers config", endpoint);
+    showToast(`MCP 端点: ${endpoint}`);
+  }
+}
+
+function setBrowserLocalMcpMode() {
+  serverOnline = false;
+  const topPill = document.getElementById("mcp-top-pill");
+  if (topPill) topPill.textContent = "[MCP:LOCAL]";
+  const ep = document.getElementById("mcp-endpoint-label");
+  if (ep) ep.textContent = "BROWSER ENGINE · 8 TOOLS";
+  const hud = document.getElementById("hud-mcp-bus");
+  if (hud) hud.textContent = "BROWSER ENGINE (LOCAL)";
+  setMcpLog("initialize: aether-2d-mcp v1.0.0", "READY · BROWSER MCP ENGINE (8 tools)");
+}
+
+async function checkMcpHealthAndSync() {
+  if (!CAN_TRY_LOCAL_MCP) {
+    setBrowserLocalMcpMode();
+    return;
+  }
+  try {
+    const resp = await fetch(`${MCP_BASE_URL}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Aether-Source": "ui" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: rpcCounter++,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-06-18",
+          clientInfo: { name: "aether-ui-viewport", version: "1.0.0" },
+        },
+      }),
+    });
+    if (resp.ok) {
+      serverOnline = true;
+      const data = await resp.json();
+      const ver = data?.result?.protocolVersion || "2025-06-18";
+      document.getElementById("mcp-top-pill").textContent = "[MCP:ONLINE]";
+      document.getElementById("mcp-endpoint-label").textContent = "POST /mcp · 8 TOOLS";
+      document.getElementById("hud-mcp-bus").textContent = "JSON-RPC 2.0 (/mcp)";
+      setMcpLog(`initialize (${ver})`, "ACK · aether-2d-mcp ONLINE (8 tools)");
+      syncSceneToServer();
+    } else {
+      setBrowserLocalMcpMode();
+    }
+  } catch (_) {
+    setBrowserLocalMcpMode();
+  }
+}
+
+function syncSceneToServer() {
+  if (!serverOnline || !CAN_TRY_LOCAL_MCP) return;
+  fetch(`${MCP_BASE_URL}/api/scene/sync`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scene: engine.scene }),
+  }).catch(() => {});
+}
+
+async function pollExternalMcpEvents() {
+  if (!serverOnline || !CAN_TRY_LOCAL_MCP) return;
+  try {
+    const resp = await fetch(`${MCP_BASE_URL}/api/mcp/events?since=${lastEventSeq}`);
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (typeof data.seq === "number") lastEventSeq = data.seq;
+    for (const ev of data.events || []) {
+      await invokeMcpTool(ev.tool, ev.args || {}, true);
+    }
+  } catch (_) {}
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+/* =========================================================
+   NATIVE MULTI-FORMAT EXPORTERS (PSD / AI / SVG / PNG / PDF / OMD)
+   ========================================================= */
+async function runExport(fmt) {
+  const base = (engine.scene.name || "aether_design").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const outEl = document.getElementById("export-status");
+  try {
+    if (fmt === "psd") {
+      const bytes = exportSceneToPsdBytes(engine.scene);
+      downloadBlob(new Blob([bytes], { type: "application/octet-stream" }), `${base}.psd`);
+      const kb = (bytes.length / 1024).toFixed(1);
+      outEl.textContent = `EXPORTED: ${base}.psd (${engine.scene.nodes.length + 1} layers · ${kb} KB)`;
+      showToast(`已导出原生多图层 ${base}.psd (${kb} KB)`);
+    } else if (fmt === "ai") {
+      const bytes = exportSceneToAiOrPdfBytes(engine.scene, "ai");
+      downloadBlob(new Blob([bytes], { type: "application/postscript" }), `${base}.ai`);
+      const kb = (bytes.length / 1024).toFixed(1);
+      outEl.textContent = `EXPORTED: ${base}.ai (Vector OCG · ${kb} KB)`;
+      showToast(`已导出可编辑矢量 ${base}.ai (${kb} KB)`);
+    } else if (fmt === "pdf") {
+      const bytes = exportSceneToAiOrPdfBytes(engine.scene, "pdf");
+      downloadBlob(new Blob([bytes], { type: "application/pdf" }), `${base}.pdf`);
+      const kb = (bytes.length / 1024).toFixed(1);
+      outEl.textContent = `EXPORTED: ${base}.pdf (${kb} KB)`;
+      showToast(`已导出矢量 ${base}.pdf`);
+    } else if (fmt === "svg") {
+      const svg = exportSceneToSvg(engine.scene);
+      downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), `${base}.svg`);
+      outEl.textContent = `EXPORTED: ${base}.svg (Layered W3C SVG)`;
+      showToast(`已导出分层矢量 ${base}.svg`);
+    } else if (fmt === "png") {
+      const blob = await exportSceneToPngBlob(engine.scene, 2);
+      downloadBlob(blob, `${base}@2x.png`);
+      outEl.textContent = `EXPORTED: ${base}@2x.png (Clean 2x)`;
+      showToast(`已导出 2× 高清 ${base}@2x.png`);
+    } else if (fmt === "webp") {
+      const blob = await exportSceneToWebpBlob(engine.scene, 2);
+      downloadBlob(blob, `${base}@2x.webp`);
+      outEl.textContent = `EXPORTED: ${base}@2x.webp`;
+      showToast(`已导出 ${base}@2x.webp`);
+    } else if (fmt === "fig") {
+      const json = exportSceneToFigmaJson(engine.scene);
+      downloadBlob(new Blob([json], { type: "application/json" }), `${base}.fig.json`);
+      outEl.textContent = `EXPORTED: ${base}.fig.json`;
+      showToast(`已导出 Figma 节点结构 ${base}.fig.json`);
+    } else if (fmt === "omd") {
+      const payload = JSON.stringify(
+        {
+          ...engine.scene,
+          exportedAt: new Date().toISOString(),
+          astCrc: engine.getAstCrc(),
+        },
+        null,
+        2
+      );
+      downloadBlob(new Blob([payload], { type: "application/json" }), `${base}.omd`);
+      outEl.textContent = `SAVED: ${base}.omd (AST_CRC ${engine.getAstCrc()})`;
+      showToast(`已保存工程包 ${base}.omd`);
+    }
+  } catch (err) {
+    outEl.textContent = `ERR: ${err.message}`;
+    showToast(`导出失败：${err.message}`);
+  }
+}
+
+/* =========================================================
+   CANVAS HIT-TESTING & EVENT WIRING
+   ========================================================= */
+function bindEvents() {
+  // Project lifecycle actions
+  document.querySelectorAll("[data-prj]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.prj;
+      if (act === "new") {
+        engine.resetNew("untitled_2d_v1");
+        showToast("已新建空白纯白 2D 画板");
+      } else if (act === "open") {
+        document.getElementById("omd-file-input").click();
+      } else if (act === "save") {
+        runExport("omd");
+      } else if (act === "snap") {
+        const s = engine.snapshot();
+        showToast(`已保存快照 ${s.id} (${s.crc})`);
+      } else if (act === "undo") {
+        if (!engine.undo()) showToast("已位于历史 DAG 起点");
+      } else if (act === "redo") {
+        if (!engine.redo()) showToast("已位于最新历史节点");
+      }
+    });
+  });
+
+  // Open .omd file
+  document.getElementById("omd-file-input").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      engine.loadSceneObject(JSON.parse(text));
+      showToast(`已打开工程 ${file.name}`);
+    } catch (err) {
+      showToast(`打开失败：${err.message}`);
+    }
+    e.target.value = "";
+  });
+
+  // Precision Stepper
+  document.querySelectorAll(".step-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".step-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      handleStep(parseInt(btn.dataset.step, 10));
+    });
+  });
+
+  // Export Bus
+  document.querySelectorAll("[data-export]").forEach((btn) => {
+    btn.addEventListener("click", () => runExport(btn.dataset.export));
+  });
+
+  // MCP Action Buttons
+  document.getElementById("btn-mcp-test").addEventListener("click", runMcpDemoSequence);
+  document.getElementById("btn-mcp-copy").addEventListener("click", copyMcpConfig);
+  document.getElementById("btn-mcp-preset").addEventListener("click", () => {
+    presetIdx = (presetIdx + 1) % PRESET_ORDER.length;
+    invokeMcpTool("aether_demo_run", { preset: PRESET_ORDER[presetIdx] }).then(() => {
+      showToast(`已通过 MCP 切换演示场景：${PRESET_ORDER[presetIdx]}`);
+    });
+  });
+
+  // Direct Canvas Set-of-Mark click selection
+  document.getElementById("z0-canvas").addEventListener("click", (e) => {
+    const rect = e.target.getBoundingClientRect();
+    const mx = (e.clientX - rect.left - viewportTransform.ox) / viewportTransform.scale;
+    const my = (e.clientY - rect.top - viewportTransform.oy) / viewportTransform.scale;
+    const sortedDesc = [...engine.scene.nodes].sort((a, b) => (b.z || 0) - (a.z || 0));
+    for (const node of sortedDesc) {
+      if (node.visible === false) continue;
+      const b = getNodeBounds(node);
+      if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+        engine.selectNode(node.id, e.shiftKey);
+        return;
+      }
+    }
+    engine.selectNode(null);
+  });
+
+  // Mobile 4-Tab Segmented Machine Deck Switcher
+  document.querySelectorAll(".m-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.mtab;
+      document.querySelectorAll(".m-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      const grid = document.getElementById("main-grid");
+      if (grid) grid.dataset.mobileTab = target;
+      requestAnimationFrame(renderViewportCanvas);
+    });
+  });
+
+  // Keyboard shortcuts (Undo/Redo/Delete only — pure engineering shortcuts)
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) engine.redo();
+      else engine.undo();
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      if (engine.selectedIds.length) {
+        e.preventDefault();
+        engine.applyAction({ opcode: "DELETE_NODE" });
+      }
+    }
+  });
+
+  window.addEventListener("resize", renderViewportCanvas);
+  window.addEventListener("orientationchange", () => setTimeout(renderViewportCanvas, 120));
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+function boot() {
+  initAprilTags();
+  renderOpcodeDeck();
+  renderMcpToolsGrid();
+  bindEvents();
+  engine.subscribe(renderAll);
+  renderAll();
+  checkMcpHealthAndSync();
+  setInterval(pollExternalMcpEvents, 1200);
+}
+
+boot();
+})();
+  </script>
+</body>
+</html>
